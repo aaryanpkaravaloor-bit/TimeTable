@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Manage Teachers{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="page-title">👩‍🏫 Manage Teachers</div>
+        <div class="page-subtitle">Add or view faculty members</div>
+    </div>
+</div>
+
+<div style="display:grid; grid-template-columns: 1fr 2fr; gap: 1.5rem;">
+    <!-- Add/Edit Form -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">{% if edit_teacher %}✏️ Edit Teacher{% else %}➕ Add New Teacher{% endif %}</div>
+        </div>
+        <form method="POST"
+            action="{% if edit_teacher %}{{ url_for('manage.edit_teacher', id=edit_teacher.id) }}{% else %}{{ url_for('manage.teachers') }}{% endif %}">
+            <div class="form-group">
+                <label class="form-label">Full Name</label>
+                <input type="text" name="name" class="form-control" placeholder="e.g. Mr. Rajan K"
+                    value="{{ edit_teacher.name if edit_teacher else '' }}" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Email</label>
+                <input type="email" name="email" class="form-control" placeholder="rajan@ukf.edu.in"
+                    value="{{ edit_teacher.email if edit_teacher else '' }}">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Department</label>
+                <input type="text" name="dept" class="form-control" placeholder="e.g. Civil"
+                    value="{{ edit_teacher.department if edit_teacher else '' }}">
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">{% if edit_teacher
+                %}Update Teacher{% else %}Add Teacher{% endif %}</button>
+            {% if edit_teacher %}
+            <a href="{{ url_for('manage.teachers') }}" class="btn btn-secondary"
+                style="width:100%; justify-content:center; margin-top:0.5rem; text-decoration:none; text-align:center;">Cancel</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- List -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">📋 Faculty List</div>
+        </div>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Department</th>
+                    <th>Email</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in teachers %}
+                <tr>
+                    <td style="font-weight:600;">{{ t.name }}</td>
+                    <td><span class="badge badge-blue">{{ t.department }}</span></td>
+                    <td style="color:var(--text-muted); font-size:0.8rem;">{{ t.email }}</td>
+                    <td>
+                        <a href="{{ url_for('manage.edit_teacher', id=t.id) }}" class="top-btn"
+                            style="padding: 0.3rem 0.6rem; font-size: 0.65rem;">
+                            <i class="fas fa-edit" style="margin:0;"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

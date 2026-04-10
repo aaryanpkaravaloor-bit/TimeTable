@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}{{ history.name | truncate(30) }}{% endblock %}
+
+{% block content %}
+<div class="card" style="border: 1px solid var(--border-glow);">
+    <div
+        style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom: 2rem; flex-wrap:wrap; gap:1rem;">
+        <div>
+            <h2
+                style="font-family:'Cinzel',serif; font-weight:900; color: var(--gold-light); text-transform: uppercase; font-size: 1.3rem; text-shadow: 0 0 20px rgba(245,158,11,0.3);">
+                {{ history.name }}</h2>
+            <div
+                style="font-size:0.7rem; color: var(--text-muted); font-weight: 700; margin-top: 0.4rem; letter-spacing:0.04em;">
+                🕐 GENERATED: {{ history.created_at.strftime('%d %B %Y | %I:%M %p') }}
+                {% if history.creator %} &nbsp;|&nbsp; 👤 BY {{ (history.creator.full_name or history.creator.username)
+                | upper }}{% endif %}
+                {% if history.is_single_day %}&nbsp;| 📅 SINGLE DAY: {{ history.single_day_name | upper }}{% endif %}
+            </div>
+        </div>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <a href="{{ url_for('timetable.edit_timetable', history_id=history.id) }}" class="top-btn"><i
+                    class="fas fa-edit"></i> MODIFY</a>
+            <a href="{{ url_for('timetable.download_pdf', history_id=history.id) }}" class="top-btn"
+                style="background:var(--primary); color:#fff; border-color:var(--primary);"><i
+                    class="fas fa-file-pdf"></i> PDF</a>
+            <a href="{{ url_for('history.history') }}" class="top-btn"><i class="fas fa-list"></i> ARCHIVE</a>
+        </div>
+    </div>
+
+    <div style="overflow-x:auto;">
+        <table class="tt-table">
+            <thead>
+                <tr>
+                    <th style="width: 110px; min-width:90px;">SLOT / TIME</th>
+                    {% for day in days %}
+                    <th>{{ day | upper }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% set slot_rows = [
+                ('slot',1,'9:00–9:45'), ('slot',2,'9:45–10:30'),
+                ('break','☕ SHORT BREAK','10:30–10:45'),
+                ('slot',3,'10:45–11:30'), ('slot',4,'11:30–12:15'),
+                ('lunch','🍽️ LUNCH BREAK','12:15–1:00'),
+                ('slot',5,'1:00–1:45'), ('slot',6,'1:45–2:30'),
+                ('break2','☕ SHORT BREAK','2:30–2:40'),
+                ('slot',7,'2:40–3:27'), ('slot',8,'3:27–4:15')
+                ] %}
+                {% for row in slot_rows %}
+                {% if row[0] == 'slot' %}
+                <tr>
+                    <td style="text-align:center; background: var(--bg-deep); padding:0.6rem;">
+                        <div style="font-weight:900; font-size:1rem; color:var(--gold);">S{{ row[1] }}</div>
+                        <div style="font-size:0.6rem; color:var(--text-muted); font-weight: 700; margin-top:0.1rem;">{{
+                            row[2] }}</div>
+                    </td>
+                    {% for day in days %}
+                    {% set entry = grid.get(day, {}).get(row[1]) %}
+                    {% if entry and entry.subject %}
+                    {% set stype = entry.subject.subject_type %}
+                    <td class="tt-subject {% if stype == 'lab' %}lab-block{% elif stype == 'workshop' %}workshop-block{% endif %}"
+                        style="padding:0.6rem;">
+                        {% if stype == 'lab' %}
+                        <div
+                            style="font-size:0.55rem; font-weight:800; color:#f97316; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:0.2rem;">
+                            🔬 Lab Block</div>
+                        {% elif stype == 'workshop' %}
+                        <div
+                            style="font-size:0.55rem; font-weight:800; color:#8b5cf6; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:0.2rem;">
+                            🔧 Workshop Block</div>
+                        {% endif %}
+                        <div class="subject-name">{{ entry.subject.name | upper }}</div>
+                        <div class="teacher-name">
+                            {% set display_teacher = entry.teacher if entry.teacher_id else entry.subject.teacher %}
+                            {{ (display_teacher.name if display_teacher else 'UNASSIGNED') | upper }}
+                        </div>
+                    </td>
+                    {% else %}
+                    <td class="tt-subject" style="padding:0.6rem;">
+                        <div style="color:var(--text-muted); font-weight: 700; font-size:0.8rem;">—</div>
+                    </td>
+                    {% endif %}
+                    {% endfor %}
+                </tr>
+                {% elif row[0] == 'lunch' %}
+                <tr class="tt-break">
+                    <td colspan="{{ days|length + 1 }}"
+                        style="background: rgba(6,182,212,0.07); color: var(--teal); font-weight: 900; font-size: 0.72rem; text-align: center; padding: 0.5rem; border: 1px solid rgba(6,182,212,0.2); letter-spacing:0.06em;">
+                        {{ row[1] }} &nbsp;&nbsp;|&nbsp;&nbsp; {{ row[2] }}
+                    </td>
+                </tr>
+                {% else %}
+                <tr class="tt-break">
+                    <td colspan="{{ days|length + 1 }}"
+                        style="background: rgba(245,158,11,0.06); color: var(--gold); font-weight: 900; font-size: 0.72rem; text-align: center; padding: 0.4rem; border: 1px solid rgba(245,158,11,0.15); letter-spacing:0.06em;">
+                        {{ row[1] }} &nbsp;&nbsp;|&nbsp;&nbsp; {{ row[2] }}
+                    </td>
+                </tr>
+                {% endif %}
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Legend -->
+<div
+    style="margin-top:1rem; display:flex; gap:1.5rem; flex-wrap:wrap; border-top: 1px solid var(--border); padding-top: 1rem;">
+    <div
+        style="display:flex; align-items:center; gap:0.5rem; font-size:0.65rem; font-weight: 800; color: var(--text-muted);">
+        <div style="width:12px; height:12px; background:var(--bg-card-2); border:1px solid var(--border);"></div> THEORY
+        SLOT
+    </div>
+    <div style="display:flex; align-items:center; gap:0.5rem; font-size:0.65rem; font-weight: 800; color: #fdba74;">
+        <div style="width:12px; height:12px; background:rgba(249,115,22,0.2); border-left:3px solid #f97316;"></div> LAB
+        BLOCK (3 SLOTS)
+    </div>
+    <div style="display:flex; align-items:center; gap:0.5rem; font-size:0.65rem; font-weight: 800; color: #c4b5fd;">
+        <div style="width:12px; height:12px; background:rgba(139,92,246,0.2); border-left:3px solid #8b5cf6;"></div>
+        WORKSHOP BLOCK (3 SLOTS)
+    </div>
+    <div style="display:flex; align-items:center; gap:0.5rem; font-size:0.65rem; font-weight: 800; color: var(--gold);">
+        <div style="width:12px; height:12px; background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.3);">
+        </div> SHORT BREAK
+    </div>
+    <div style="display:flex; align-items:center; gap:0.5rem; font-size:0.65rem; font-weight: 800; color: var(--teal);">
+        <div style="width:12px; height:12px; background:rgba(6,182,212,0.1); border:1px solid rgba(6,182,212,0.3);">
+        </div> LUNCH BREAK
+    </div>
+</div>
+{% endblock %}

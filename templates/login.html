@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login | UKF Polytechnic Timetable</title>
+    <meta name="description" content="Login to UKF Polytechnic College Timetable System" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+
+<body>
+    <header class="top-header">
+        <div class="college-branding">
+            <div class="college-logo-container">
+                <img src="{{ url_for('static', filename='img/logo.png') }}" alt="UKF Logo" class="college-logo-img">
+            </div>
+            <div class="college-info">
+                <h1>UKF Polytechnic College</h1>
+                <p>Kallambalam, Parippally, Kollam, Kerala</p>
+            </div>
+        </div>
+    </header>
+
+    <div class="landing-grid">
+        <!-- Project About Box -->
+        <div class="about-box">
+            <h2>Project Overview</h2>
+            <p>The <strong>UKF Polytechnic College Automatic Timetable Generator</strong> is an AI-powered office
+                automation system designed to streamline the complex task of scheduling academic sessions. This project
+                eliminates the manual effort involved in creating schedules and ensures a clash-free environment for
+                both faculty and students.</p>
+
+            <h3 style="margin: 1.5rem 0 1rem; color: var(--primary); text-transform: uppercase; font-size: 0.9rem;">Key
+                Features</h3>
+            <ul style="list-style: square; padding-left: 1.5rem; color: var(--text-muted); line-height: 1.8;">
+                <li><strong>Automatic Generation:</strong> Create weekly and single-day schedules instantly.</li>
+                <li><strong>Clash Prevention:</strong> Smart algorithm ensures zero teacher/class double-booking.</li>
+                <li><strong>Interactive Editing:</strong> Fine-tune generated schedules manually.</li>
+                <li><strong>PDF Export:</strong> Download professional schedules for distribution.</li>
+            </ul>
+        </div>
+
+        <!-- Login Box -->
+        <div class="login-form-box">
+            <h2 style="text-align:center; margin-bottom: 2rem; color: var(--primary);">STAFF LOGIN</h2>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }}"
+                style="margin-bottom:1.5rem; border: 1px solid #ddd; padding: 0.8rem; font-size: 0.8rem; background: #fff5f5;">
+                {{ message }}
+            </div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('auth.login') }}">
+                <div class="form-group">
+                    <label class="form-label"><i class="fas fa-user"></i> Username</label>
+                    <input type="text" name="username" class="form-control" placeholder="Institutional ID" required
+                        autofocus />
+                </div>
+                <div class="form-group">
+                    <label class="form-label"><i class="fas fa-lock"></i> Password</label>
+                    <input type="password" name="password" class="form-control" placeholder="••••••••" required />
+                </div>
+                <button type="submit" class="btn-primary"><i class="fas fa-sign-in-alt"></i> Authenticate & Sign
+                    In</button>
+            </form>
+
+            <div
+                style="margin-top:2rem; padding: 1rem; border-top: 1px dashed var(--border); font-size: 0.75rem; color: var(--text-muted); text-align: center;">
+                <p>Default Credentials:</p>
+                <strong>admin / admin123</strong> | <strong>teacher / teacher123</strong>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+
+</html>

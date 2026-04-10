@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}About - UKF Timetable{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="page-title">ℹ️ About the Project</div>
+        <div class="page-subtitle">Purpose and features of the UKF Timetable Generator</div>
+    </div>
+</div>
+
+<div class="card" style="max-width: 800px; margin: 0 auto; line-height: 1.8;">
+    <h2 style="color: var(--accent); margin-bottom: 1rem;">Project Overview</h2>
+    <p>The <strong>UKF Polytechnic College Automatic Timetable Generator</strong> is an AI-powered office automation
+        system designed to streamline the complex task of scheduling academic sessions. This project eliminates the
+        manual effort involved in creating schedules and ensures a clash-free environment for both faculty and students.
+    </p>
+
+    <h3 style="margin-top: 2rem; color: var(--text);">Key Features</h3>
+    <ul style="margin-left: 1.5rem; margin-top: 0.5rem; color: var(--text-muted);">
+        <li><strong>Automatic Generation:</strong> Instantly creates weekly and single-day timetables based on subject
+            requirements.</li>
+        <li><strong>Clash Prevention:</strong> Intelligent algorithm ensures no teacher or class is double-booked across
+            the institution's 9 classes.</li>
+        <li><strong>Data Management:</strong> Admins and teachers can easily add/update Classes, Teachers, and Subjects
+            to keep the system current.</li>
+        <li><strong>Interactive Editing:</strong> Allows manual fine-tuning of generated timetables to handle specific
+            last-minute changes.</li>
+        <li><strong>Instant PDF Export:</strong> Professional, institutional-quality PDFs available for download and
+            distribution.</li>
+        <li><strong>Historical Tracking:</strong> Maintains a complete log of all generated schedules for future
+            reference and comparison.</li>
+    </ul>
+
+    <h3 style="margin-top: 2rem; color: var(--text);">User Roles</h3>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem;">
+        <div class="stat-card" style="flex-direction: column; align-items: flex-start;">
+            <div style="font-weight: 700; color: var(--accent);">Admin</div>
+            <div style="font-size: 0.85rem; color: var(--text-muted);">Full system control, user management, and global
+                data entry.</div>
+        </div>
+        <div class="stat-card" style="flex-direction: column; align-items: flex-start;">
+            <div style="font-weight: 700; color: var(--accent2);">Teacher</div>
+            <div style="font-size: 0.85rem; color: var(--text-muted);">Ability to generate schedules, manage subject
+                details, and edit specific timetables.</div>
+        </div>
+    </div>
+
+    <div style="margin-top: 3rem; text-align: center; border-top: 1px solid var(--border); padding-top: 1rem;">
+        <p style="font-size: 0.8rem; color: var(--text-muted);">Developed specifically for <strong>UKF Polytechnic
+                College, Kollam</strong>.</p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Single-Day Timetable{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="page-title">📆 Single-Day Timetable</div>
+        <div class="page-subtitle">Generate a timetable for just one day</div>
+    </div>
+</div>
+
+<div class="card" style="border: 2px solid var(--primary); background: #fff;">
+    <div style="display:grid;grid-template-columns:380px 1fr;gap:2rem;align-items:start;">
+        <div style="padding-right: 2rem; border-right: 1.5px solid var(--border);">
+            <div class="card-header"
+                style="border-bottom: 2px solid var(--primary); padding-bottom: 0.75rem; margin-bottom: 1.5rem;">
+                <div class="card-title"><i class="fas fa-sliders"></i> CONFIGURE DAY</div>
+            </div>
+            <form method="POST" action="{{ url_for('single_day.single_day') }}">
+                <div class="form-group">
+                    <label class="form-label">INSTITUTIONAL CLASS</label>
+                    <select name="course_id" class="form-control" style="font-size: 0.8rem; font-weight: 700;" required>
+                        <option value="">— CHOOSE A CLASS —</option>
+                        {% for c in courses %}
+                        <option value="{{ c.id }}">{{ c.code | upper }} – {{ c.name | upper }} (SEM {{ c.semester }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">ACADEMIC DAY</label>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;margin-top:0.25rem;">
+                        {% for day in days %}
+                        <label style="display:flex;align-items:center;gap:0.5rem;
+                             padding:0.75rem; border:1px solid var(--border);
+                             cursor:pointer; transition:all 0.1s; font-size:0.75rem; font-weight: 900;"
+                            id="day-label-{{ day }}">
+                            <input type="radio" name="day_name" value="{{ day }}" style="accent-color:var(--primary);"
+                                onchange="highlightDay(this)" />
+                            {{ day | upper }}
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+                <button type="submit" class="top-btn"
+                    style="width:100%; padding: 1rem; background: var(--primary); color: #fff; margin-top: 1rem; font-weight: 900;">
+                    <i class="fas fa-calendar-check"></i> GENERATE DAY SCHEDULE
+                </button>
+            </form>
+        </div>
+
+        <div>
+            <div class="card-title" style="margin-bottom:1.5rem; font-size: 0.85rem;"><i class="fas fa-circle-info"></i>
+                ABOUT SINGLE-DAY OPERATION</div>
+            <div style="font-size:0.8rem; color:var(--text-muted); line-height:1.8; font-weight: 700;">
+                <p>Generate a timetable for <strong style="color:var(--primary);">JUST ONE ACADEMIC DAY</strong>. This
+                    mode is prioritizing:</p>
+                <ul style="margin:1rem 0; padding-left: 1.25rem; list-style: square;">
+                    <li>SPECIAL INSTITUTIONAL EVENTS</li>
+                    <li>HOLIDAY RE-SCHEDULING</li>
+                    <li>TEMPORARY FACULTY ARRANGEMENTS</li>
+                </ul>
+                <p>REGULATORY CONSTRAINTS:</p>
+                <div style="margin-top:1rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+                    <div style="padding: 0.75rem; border: 1px solid var(--border); background: #f8fafc;">
+                        <i class="fas fa-check" style="color: var(--accent);"></i> 8 SUBJECT SLOTS
+                    </div>
+                    <div style="padding: 0.75rem; border: 1px solid var(--border); background: #f8fafc;">
+                        <i class="fas fa-check" style="color: var(--accent);"></i> 2 SHORT BREAKS
+                    </div>
+                    <div style="padding: 0.75rem; border: 1px solid var(--border); background: #f8fafc;">
+                        <i class="fas fa-check" style="color: var(--accent);"></i> 1 LUNCH BREAK
+                    </div>
+                    <div style="padding: 0.75rem; border: 1px solid var(--border); background: #f8fafc;">
+                        <i class="fas fa-shield-halved" style="color: var(--accent);"></i> ZERO CLASH
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function highlightDay(input) {
+        document.querySelectorAll('[id^="day-label-"]').forEach(el => {
+            el.style.borderColor = 'var(--border)';
+            el.style.background = 'transparent';
+            el.style.color = 'var(--text-main)';
+        });
+        const lbl = document.getElementById('day-label-' + input.value);
+        if (lbl) {
+            lbl.style.borderColor = 'var(--primary)';
+            lbl.style.background = '#002b5c';
+            lbl.style.color = '#fff';
+        }
+    }
+</script>
+{% endblock %}

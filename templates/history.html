@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Timetable History{% endblock %}
+
+{% block content %}
+<div class="card" style="border: 2px solid var(--primary); background: #fff;">
+    <div
+        style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 2rem; border-bottom: 4px solid var(--primary); padding-bottom: 1rem;">
+        <h2 style="font-weight:900; color: var(--primary); text-transform: uppercase;">Historic Records Archive</h2>
+        <a href="{{ url_for('timetable.generate') }}" class="top-btn"
+            style="background:var(--primary); color:#fff;">GENERATE NEW SCHEDULE</a>
+    </div>
+
+    <!-- Filter -->
+    <div style="margin-bottom:2rem; background: #f1f5f9; padding: 1rem; border: 1px solid var(--border);">
+        <form method="GET" action="{{ url_for('history.history') }}"
+            style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+            <label class="form-label" style="margin:0; font-weight: 900; font-size: 0.75rem;">DEPARTMENT / CLASS
+                FILTER:</label>
+            <select name="course_id" class="form-control"
+                style="width:auto;min-width:300px; padding: 0.5rem; font-weight: 700;">
+                <option value="">ALL INSTITUTIONAL CLASSES</option>
+                {% for c in courses %}
+                <option value="{{ c.id }}" {% if selected_course==c.id %}selected{% endif %}>
+                    {{ c.code | upper }} – {{ c.name | upper }} [SEM {{ c.semester }}]
+                </option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="top-btn" style="padding: 0.5rem 1.5rem;">APPLY FILTER</button>
+            {% if selected_course %}
+            <a href="{{ url_for('history.history') }}" class="top-btn"
+                style="border-color:#b91c1c; color:#b91c1c;">RESET</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Table -->
+    {% if records %}
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th style="width: 50px;">REF</th>
+                <th>ENTRY NAME</th>
+                <th>DEPARTMENT</th>
+                <th>SCHEDULE TYPE</th>
+                <th>GENERATION DATE</th>
+                <th>AUTHENTICATED BY</th>
+                <th style="text-align: right;">OPERATIONS</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in records %}
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="font-size: 0.75rem; color:var(--text-muted); font-weight: 700;">#{{ loop.index }}</td>
+                <td style="font-weight:900; color: var(--primary); font-size: 0.85rem;">{{ r.name | upper | truncate(60)
+                    }}</td>
+                <td>
+                    {% if r.course %}
+                    <span
+                        style="background:var(--primary); color:#fff; padding: 2px 6px; font-size: 0.65rem; font-weight: 900;">{{
+                        r.course.code | upper }}</span>
+                    {% else %}
+                    <span style="color:#cbd5e1; font-weight: 900;">NA</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if r.is_single_day %}
+                    <span
+                        style="border: 1px solid var(--accent); color: var(--accent); padding: 1px 5px; font-size: 0.65rem; font-weight: 900;">SINGLE
+                        DAY</span>
+                    {% else %}
+                    <span
+                        style="border: 1px solid var(--primary); color: var(--primary); padding: 1px 5px; font-size: 0.65rem; font-weight: 900;">FULL
+                        WEEKLY</span>
+                    {% endif %}
+                </td>
+                <td style="font-size:0.75rem; font-weight: 700; color:var(--text-muted);">
+                    {{ r.created_at.strftime('%d %b %Y | %I:%M %p') }}
+                </td>
+                <td style="font-size:0.75rem; font-weight: 700;">
+                    {{ (r.creator.full_name or r.creator.username if r.creator else 'SYSTEM') | upper }}
+                </td>
+                <td style="text-align: right;">
+                    <div style="display:inline-flex; gap:0.25rem;">
+                        <a href="{{ url_for('timetable.view_timetable', history_id=r.id) }}" class="top-btn"
+                            style="padding: 2px 6px; font-size: 0.65rem;">VIEW</a>
+                        <a href="{{ url_for('timetable.edit_timetable', history_id=r.id) }}" class="top-btn"
+                            style="padding: 2px 6px; font-size: 0.65rem;">EDIT</a>
+                        <a href="{{ url_for('timetable.download_pdf', history_id=r.id) }}" class="top-btn"
+                            style="padding: 2px 6px; font-size: 0.65rem; background: var(--secondary); color:#fff; border:none;">PDF</a>
+                        {% if current_user.role == 'admin' %}
+                        <form method="POST" action="{{ url_for('timetable.delete_timetable', history_id=r.id) }}"
+                            style="display:inline;">
+                            <button type="button" class="top-btn"
+                                style="padding: 2px 6px; font-size: 0.65rem; border-color: #b91c1c; color:#b91c1c;"
+                                onclick="confirmDelete(this.closest('form'), 'REMOVE RECORD &quot;{{ r.name | truncate(30) }}&quot;?')">
+                                DEL
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div style="text-align:center;padding:5rem;">
+        <div style="font-size:0.9rem; font-weight: 900; color: var(--text-muted);">ARCHIVE IS CURRENTLY EMPTY</div>
+        <a href="{{ url_for('timetable.generate') }}" class="top-btn"
+            style="margin-top:1.5rem; display:inline-block;">INITIALIZE NEW SCHEDULE</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

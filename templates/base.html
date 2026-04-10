@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}UKF Timetable{% endblock %} | UKF Polytechnic College</title>
+  <meta name="description" content="Automatic Timetable Generator – UKF Polytechnic College, Kollam" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  {% block head %}{% endblock %}
+</head>
+
+<body>
+  <!-- Institutional Top Header -->
+  <header class="top-header">
+    <div class="college-branding">
+      <div class="college-logo-container">
+        <img src="{{ url_for('static', filename='img/logo.png') }}" alt="UKF Logo" class="college-logo-img">
+      </div>
+      <div class="college-info">
+        <h1>UKF Polytechnic College</h1>
+        <p>Kallambalam, Parippally, Kollam, Kerala</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <a href="#" class="top-btn"><i class="fas fa-graduation-cap"></i> Campus Life</a>
+      <a href="#" class="top-btn"><i class="fas fa-microchip"></i> Education 4.0</a>
+      <a href="#" class="top-btn" style="background:#002b5c; color:#fff;"><i class="fas fa-desktop"></i> AMS - LOGIN</a>
+    </div>
+  </header>
+
+  <!-- Main Navigation -->
+  <nav class="navbar">
+    <div class="nav-links">
+      <a href="{{ url_for('dashboard.dashboard') }}" class="nav-link"><i class="fas fa-house"></i> Home</a>
+      <a href="{{ url_for('manage.classes') }}" class="nav-link"><i class="fas fa-chalkboard"></i> Classes</a>
+      <a href="{{ url_for('manage.teachers') }}" class="nav-link"><i class="fas fa-user-tie"></i> Teachers</a>
+      <a href="{{ url_for('manage.subjects') }}" class="nav-link"><i class="fas fa-book-open"></i> Subjects</a>
+      <a href="{{ url_for('timetable.generate') }}" class="nav-link"><i class="fas fa-calendar-plus"></i> Generate</a>
+      <a href="{{ url_for('single_day.single_day') }}" class="nav-link"><i class="fas fa-clock"></i> Single Day</a>
+      <a href="{{ url_for('history.history') }}" class="nav-link"><i class="fas fa-archive"></i> History</a>
+      {% if current_user.role == 'admin' %}
+      <a href="{{ url_for('auth.register') }}" class="nav-link"><i class="fas fa-user-plus"></i> Add User</a>
+      {% endif %}
+    </div>
+
+    <div class="nav-user">
+      <span style="font-size:0.75rem; font-weight: 700; color:#fff; text-transform:uppercase; margin-right:1rem;"><i
+          class="fas fa-user-circle"></i> USER: {{ current_user.username }}</span>
+      <a href="{{ url_for('auth.logout') }}" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
+    </div>
+  </nav>
+
+  <!-- Flash Messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-container">
+    {% for category, message in messages %}
+    <div class="alert alert-{{ category }}">
+      {{ message }}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% endwith %}
+
+  <!-- Main Content -->
+  <main class="main-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+
+</html>

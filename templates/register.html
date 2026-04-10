@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Add User{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="page-title">👤 Add New User</div>
+        <div class="page-subtitle">Create a login account for a teacher or admin</div>
+    </div>
+    <a href="{{ url_for('dashboard.dashboard') }}" class="btn btn-secondary">← Back</a>
+</div>
+
+<div class="card" style="max-width:500px;">
+    <form method="POST" action="{{ url_for('auth.register') }}">
+        <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input type="text" name="full_name" class="form-control" placeholder="e.g. Mr. Rajan K" required />
+        </div>
+        <div class="form-group">
+            <label class="form-label">Username</label>
+            <input type="text" name="username" class="form-control" placeholder="e.g. rajan_k" required />
+        </div>
+        <div class="form-group">
+            <label class="form-label">Email</label>
+            <input type="email" name="email" class="form-control" placeholder="e.g. rajan@ukf.edu.in" required />
+        </div>
+        <div class="form-group">
+            <label class="form-label">Role</label>
+            <select name="role" class="form-select">
+                <option value="teacher">Teacher</option>
+                <option value="admin">Admin</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Password</label>
+            <div class="password-wrapper">
+                <input type="password" name="password" class="form-control" placeholder="Set a password" required />
+                <button type="button" class="toggle-pw">👁️</button>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">
+            ✅ Create User
+        </button>
+    </form>
+</div>
+{% endblock %}

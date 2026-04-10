@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Edit Timetable{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="page-title">✏️ Edit Timetable</div>
+        <div class="page-subtitle">{{ history.name }}</div>
+    </div>
+    <a href="{{ url_for('timetable.view_timetable', history_id=history.id) }}" class="btn btn-secondary">← Cancel</a>
+</div>
+
+<div class="card">
+    <form method="POST" action="{{ url_for('timetable.edit_timetable', history_id=history.id) }}">
+        <div class="tt-wrapper">
+            <table class="tt-table">
+                <thead>
+                    <tr>
+                        <th>Slot / Time</th>
+                        {% for day in days %}<th>{{ day }}</th>{% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% set slot_rows = [
+                    ('slot',1,'9:00–9:45'), ('slot',2,'9:45–10:30'),
+                    ('break','☕ Short Break','10:30–10:45'),
+                    ('slot',3,'10:45–11:30'), ('slot',4,'11:30–12:15'),
+                    ('lunch','🍽 Lunch Break','12:15–1:00'),
+                    ('slot',5,'1:00–1:45'), ('slot',6,'1:45–2:30'),
+                    ('break2','☕ Short Break','2:30–2:40'),
+                    ('slot',7,'2:40–3:27'), ('slot',8,'3:27–4:15')
+                    ] %}
+                    {% for row in slot_rows %}
+                    {% if row[0] == 'slot' %}
+                    <tr>
+                        <td class="slot-label">
+                            <strong>S{{ row[1] }}</strong><br />
+                            <small style="color:var(--text-muted);font-size:0.7rem;">{{ row[2] }}</small>
+                        </td>
+                        {% for day in days %}
+                        <td class="tt-subject">
+                            {% set entry = grid.get(day, {}).get(row[1]) %}
+                            <!-- Subject Select -->
+                            <select name="subject_{{ day }}_{{ row[1] }}" class="form-select"
+                                style="font-size:0.75rem; padding:0.3rem 0.5rem; width: 100%; border: 1px solid var(--border); margin-bottom: 0.3rem;">
+                                <option value="">— NO SUBJECT —</option>
+                                {% for subj in subjects %}
+                                <option value="{{ subj.id }}" {% if entry and entry.subject_id==subj.id %}selected{%
+                                    endif %}>
+                                    {{ subj.name | upper }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <!-- Teacher Override Select -->
+                            <select name="teacher_{{ day }}_{{ row[1] }}" class="form-select"
+                                style="font-size:0.75rem; padding:0.3rem 0.5rem; width: 100%; border: 1px solid var(--border); background: #f0fdf4;">
+                                <option value="">— DEFAULT TEACHER —</option>
+                                {% for t in all_teachers %}
+                                <option value="{{ t.id }}" {% if entry and entry.teacher_id==t.id %}selected{% endif %}>
+                                    {{ t.name | upper }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </td>
+                        {% endfor %}
+                    </tr>
+                    {% elif row[0] == 'lunch' %}
+                    <tr>
+                        <td colspan="{{ days|length + 1 }}" class="tt-lunch">
+                            {{ row[1] }} | {{ row[2] }}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="{{ days|length + 1 }}" class="tt-break">
+                            {{ row[1] }} | {{ row[2] }}
+                        </td>
+                    </tr>
+                    {% endif %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div style="margin-top:1rem;display:flex;gap:0.75rem;padding-top:1rem;border-top:1px solid var(--border);">
+            <button type="submit" class="btn btn-primary">💾 Save Changes</button>
+            <a href="{{ url_for('timetable.view_timetable', history_id=history.id) }}"
+                class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

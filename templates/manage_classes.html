@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Manage Classes{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="page-title">🏫 Manage Classes</div>
+        <div class="page-subtitle">Add or edit classes for UKF Polytechnic College</div>
+    </div>
+</div>
+
+<div style="display:grid; grid-template-columns: 1fr 2fr; gap: 1.5rem;">
+    <!-- Add/Edit Form -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">{% if edit_course %}✏️ Edit Class{% else %}➕ Add New Class{% endif %}</div>
+        </div>
+        <form method="POST"
+            action="{% if edit_course %}{{ url_for('manage.edit_class', id=edit_course.id) }}{% else %}{{ url_for('manage.classes') }}{% endif %}">
+            <div class="form-group">
+                <label class="form-label">Course Name</label>
+                <input type="text" name="name" class="form-control" placeholder="e.g. Civil Engineering"
+                    value="{{ edit_course.name if edit_course else '' }}" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Semester</label>
+                <select name="semester" class="form-select" required>
+                    {% for s in range(1,7) %}
+                    <option value="{{ s }}" {% if edit_course and edit_course.semester==s %}selected{% endif %}>Semester
+                        {{ s }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Class Code</label>
+                <input type="text" name="code" class="form-control" placeholder="e.g. CE-S1"
+                    value="{{ edit_course.code if edit_course else '' }}" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">{% if edit_course
+                %}Update Class{% else %}Add Class{% endif %}</button>
+            {% if edit_course %}
+            <a href="{{ url_for('manage.classes') }}" class="btn btn-secondary"
+                style="width:100%; justify-content:center; margin-top:0.5rem; text-decoration:none; text-align:center;">Cancel</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- List -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">📋 Existing Classes</div>
+        </div>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Name</th>
+                    <th>Semester</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in courses %}
+                <tr>
+                    <td><span class="badge badge-purple">{{ c.code }}</span></td>
+                    <td>{{ c.name }}</td>
+                    <td><span class="badge badge-blue">Sem {{ c.semester }}</span></td>
+                    <td>
+                        <a href="{{ url_for('manage.edit_class', id=c.id) }}" class="top-btn"
+                            style="padding: 0.3rem 0.6rem; font-size: 0.65rem;">
+                            <i class="fas fa-edit" style="margin:0;"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
