@@ -2,81 +2,99 @@
 {% block title %}Generate Timetable{% endblock %}
 
 {% block content %}
-<div class="card" style="border: 2px solid var(--primary); background: #fff;">
-    <form method="POST" action="{{ url_for('timetable.generate') }}">
-        <div class="card-header"
-            style="border-bottom: 2px solid var(--primary); padding-bottom: 1rem; margin-bottom: 2rem;">
-            <div class="card-title"><i class="fas fa-layer-group"></i> Institutional Class Selection</div>
-            <label
-                style="display:flex;align-items:center;gap:0.5rem;font-size:0.75rem;cursor:pointer; font-weight: 900; text-transform: uppercase;">
-                <input type="checkbox" id="selectAll" style="accent-color:var(--primary);width:16px;height:16px;" />
-                Select All Classes
+<div class="fade-in">
+    <div class="mb-6">
+        <h2 class="font-comic-title text-5xl pop-text text-comic-black transform -rotate-1">✨ GENERATE <span class="text-comic-pink">TIMETABLE</span> ⚡</h2>
+        <p class="font-comic-body font-bold text-lg text-comic-black/70 mt-2">Select classes and unleash the scheduling engine!</p>
+    </div>
+
+    <div class="comic-panel bg-white border-4 border-comic-black p-6 rounded-2xl shadow-comic hand-drawn-border" style="--rotation: 0.5deg;">
+        <div class="flex items-center justify-between mb-6">
+            <span class="bg-comic-blue text-white border-3 border-comic-black px-4 py-1 font-comic-title text-lg rounded-lg shadow-comic-sm">
+                📋 SELECT CLASSES
+            </span>
+            <label class="flex items-center gap-2 font-comic-body font-bold cursor-pointer bg-comic-yellow border-3 border-comic-black px-3 py-1 rounded-lg shadow-comic-sm">
+                <input type="checkbox" id="selectAll" style="width: 1.25rem; height: 1.25rem; accent-color: #F43F5E;" />
+                <span>Select All</span>
             </label>
         </div>
 
-        <div class="class-grid"
-            style="display:grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem;">
-            {% for course in courses %}
-            <div
-                style="border: 1px solid var(--border); border-left: 5px solid var(--primary); padding: 1rem; background: #f8fafc;">
-                <input type="checkbox" class="class-checkbox" name="course_ids" value="{{ course.id }}"
-                    id="c{{ course.id }}" />
-                <label for="c{{ course.id }}" style="cursor:pointer;">
-                    <div style="font-weight:900; font-size:1rem; color: var(--primary);">{{ course.code | upper }}</div>
-                    <div style="font-size:0.75rem; color:var(--text-muted); font-weight: 700;">{{ course.name | upper }}
-                    </div>
-                    <div style="margin-top:0.5rem;">
-                        <span
-                            style="background:var(--primary); color:#fff; padding: 2px 6px; font-size: 0.6rem; font-weight: 900;">SEM
-                            {{ course.semester }}</span>
+        <form method="POST" action="{{ url_for('timetable.generate') }}" id="generate-form">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+                {% for course in courses %}
+                <label for="c{{ course.id }}" class="bg-comic-beige border-3 border-comic-black p-4 rounded-xl shadow-comic-sm cursor-pointer flex items-start gap-3 transform hover:scale-105 hover:shadow-comic transition-all" style="--rotation: {{ loop.index % 3 - 1 }}deg;">
+                    <input type="checkbox" class="class-checkbox" name="course_ids" value="{{ course.id }}" id="c{{ course.id }}" style="width: 1.25rem; height: 1.25rem; accent-color: #F43F5E; margin-top: 4px;" />
+                    <div>
+                        <div class="font-comic-title text-xl text-comic-blue">{{ course.code }}</div>
+                        <div class="font-comic-body font-bold text-sm">{{ course.name }}</div>
+                        <span class="inline-block mt-1 bg-comic-pink text-white border-2 border-comic-black px-2 py-0.5 rounded font-comic text-xs">SEM {{ course.semester }}</span>
                     </div>
                 </label>
+                {% endfor %}
+            </div>
+
+            <div class="flex items-center gap-4 mt-6">
+                <button type="submit" class="comic-btn bg-comic-pink text-white border-4 border-comic-black py-3 px-8 rounded-xl shadow-comic font-comic-title text-xl" id="generate-btn">
+                    🚀 GENERATE NOW!
+                </button>
+                <a href="{{ url_for('dashboard.dashboard') }}" class="comic-btn bg-comic-beige text-comic-black border-4 border-comic-black py-3 px-6 rounded-xl shadow-comic font-comic-title text-lg text-center">
+                    ← Back
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Slot Structure Info -->
+    <div class="comic-panel bg-white border-4 border-comic-black p-6 rounded-2xl shadow-comic hand-drawn-border mt-6" style="--rotation: -0.5deg;">
+        <div class="flex items-center gap-3 mb-4">
+            <span class="font-comic-title text-2xl pop-text">📐 DAILY STRUCTURE</span>
+            <span class="flex-grow h-1 bg-comic-black"></span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+            {% set slots = [
+                ('S1','9:00–9:45'),('S2','9:45–10:30'),
+                ('Break','10:30–10:45'),
+                ('S3','10:45–11:30'),('S4','11:30–12:15'),
+                ('Lunch','12:15–1:00'),
+                ('S5','1:00–1:45'),('S6','1:45–2:30'),
+                ('Break','2:30–2:40'),
+                ('S7','2:40–3:27'),('S8','3:27–4:15')
+            ] %}
+            {% for label, time in slots %}
+            <div class="border-3 border-comic-black p-3 rounded-lg text-center {% if 'Break' in label or 'Lunch' in label %}bg-comic-yellow{% else %}bg-white{% endif %} shadow-comic-sm">
+                <div class="font-comic-title text-lg">{{ label }}</div>
+                <div class="font-comic-body font-bold text-xs text-comic-black/60">{{ time }}</div>
             </div>
             {% endfor %}
         </div>
-
-        <div
-            style="margin-top:2rem; padding-top:1.5rem; border-top:1.5px solid var(--border); display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">
-            <button type="submit" class="top-btn"
-                style="background:var(--primary); color:#fff; padding: 0.8rem 2rem; font-weight: 900;">
-                <i class="fas fa-cog fa-spin"></i> INITIALIZE ENGINE & GENERATE
-            </button>
-            <a href="{{ url_for('dashboard.dashboard') }}" class="top-btn" style="padding: 0.8rem 2.0rem;">CANCEL</a>
-            <span style="font-size:0.7rem; color:var(--text-muted); font-weight: 800; text-transform: uppercase;">
-                <i class="fas fa-shield-halved"></i> Clash-prevention active: zero double-booking for faculty
-            </span>
-        </div>
-    </form>
-</div>
-
-<!-- Info Box -->
-<div class="card" style="margin-top:1rem; border: 1.5px solid var(--border);">
-    <div class="card-title" style="margin-bottom:1.5rem; font-size: 0.85rem;"><i class="fas fa-circle-info"></i>
-        STANDARD INSTITUTIONAL TIMETABLE STRUCTURE</div>
-    <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:0.5rem;">
-        {% set slots = [
-        ('S1','9:00–9:45'),('S2','9:45–10:30'),
-        ('SHORT BREAK','10:30–10:45'),
-        ('S3','10:45–11:30'),('S4','11:30–12:15'),
-        ('LUNCH BREAK','12:15–1:00'),
-        ('S5','1:00–1:45'),('S6','1:45–2:30'),
-        ('SHORT BREAK','2:30–2:40'),
-        ('S7','2:40–3:27'),('S8','3:27–4:15')
-        ] %}
-        {% for label, time in slots %}
-        <div style="padding:0.75rem; border:1px solid var(--border);
-      {% if 'BREAK' in label %}background:#fffbeb; border-color: #fde68a;
-      {% elif 'LUNCH' in label %}background:#f0f9ff; border-color: #bae6fd;
-      {% else %}background:#fff;{% endif %}">
-            <div style="font-weight:900; font-size: 0.8rem; color: var(--primary);">{{ label }}</div>
-            <div style="font-size:0.65rem; font-weight: 700; color: var(--text-muted);">{{ time }}</div>
-        </div>
-        {% endfor %}
-    </div>
-    <div
-        style="margin-top:1.5rem; font-size:0.7rem; font-weight: 900; color:var(--text-muted); text-transform: uppercase; border-top: 1px dotted var(--border); padding-top: 0.75rem;">
-        <i class="fas fa-check-double"></i> 5 WORKING DAYS (MON – FRI) | 8 SUBJECT SLOTS | 2 SHORT BREAKS | 1 LUNCH
-        BREAK
     </div>
 </div>
+
+<!-- Loading Overlay -->
+<div id="loading" style="position: fixed; inset: 0; background: rgba(245, 230, 211, 0.9); display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 9999;">
+    <div class="font-comic-title text-6xl pop-text text-comic-pink mb-4 animate-bounce">⚡</div>
+    <div class="font-comic-title text-3xl pop-text text-comic-black mb-2">GENERATING...</div>
+    <div class="font-comic-body font-bold text-lg text-comic-black/70">Crunching schedules. Stand by!</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.getElementById('selectAll').addEventListener('change', function() {
+        document.querySelectorAll('.class-checkbox').forEach(cb => {
+            cb.checked = this.checked;
+        });
+    });
+
+    document.getElementById('generate-form').addEventListener('submit', function() {
+        document.getElementById('loading').style.display = 'flex';
+    });
+
+    if(typeof gsap !== "undefined") {
+        gsap.from('.comic-panel', {
+            duration: 0.6, y: 40, opacity: 0, stagger: 0.15,
+            ease: 'back.out(1.5)'
+        });
+    }
+</script>
 {% endblock %}

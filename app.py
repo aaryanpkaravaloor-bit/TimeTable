@@ -24,6 +24,7 @@ def create_app():
     from routes.history import history_bp
     from routes.single_day import single_day_bp
     from routes.manage import manage_bp
+    from routes.messages import messages_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(dashboard_bp)
@@ -31,5 +32,6 @@ def create_app():
     app.register_blueprint(history_bp)
     app.register_blueprint(single_day_bp)
     app.register_blueprint(manage_bp)
+    app.register_blueprint(messages_bp)
 
     return app

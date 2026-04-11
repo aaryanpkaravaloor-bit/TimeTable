@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<div class="relative overflow-hidden pt-12">
+    <!-- Background Decor -->
+    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[600px] bg-gradient-to-b from-blue-50/50 to-transparent -z-10"></div>
+    <div class="absolute -top-24 -left-24 w-96 h-96 bg-blue-100/50 rounded-full blur-3xl -z-10"></div>
+    <div class="absolute top-1/2 -right-24 w-80 h-80 bg-indigo-50/50 rounded-full blur-3xl -z-10"></div>
+
+    <div class="text-center max-w-4xl mx-auto py-20 px-4">
+        <div class="inline-flex items-center gap-2 px-4 py-2 bg-blue-50 text-primary rounded-full text-xs font-bold tracking-wider uppercase mb-8 border border-blue-100">
+            <span class="relative flex h-2 w-2">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+            </span>
+            Next-Gen Academic Scheduling
+        </div>
+        
+        <h1 class="text-5xl md:text-7xl font-extrabold text-slate-900 mb-6 leading-tight">
+            Craft the Perfect <span class="bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent">Timetable</span> for Your College.
+        </h1>
+        
+        <p class="text-lg text-slate-500 mb-10 max-w-2xl mx-auto font-medium">
+            Automate your institution's weekly schedules with zero overlaps, smart teacher assignment, and beautiful PDF exports. Designed for UKF Polytechnic College.
+        </p>
+        
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <a href="{{ url_for('auth.login') }}" class="premium-btn btn-primary px-8 py-4 text-lg !rounded-full shadow-lg hover:shadow-primary/25">
+                Join UKF Pulse <i class="fas fa-arrow-right ml-2"></i>
+            </a>
+            <a href="#features" class="premium-btn btn-outline px-8 py-4 text-lg !rounded-full">
+                Learn how it works
+            </a>
+        </div>
+    </div>
+
+    <!-- Feature Preview Grid -->
+    <div id="features" class="grid grid-cols-1 md:grid-cols-3 gap-8 mt-20">
+        <div class="premium-card group">
+            <div class="w-12 h-12 bg-blue-50 text-primary rounded-2xl flex items-center justify-center mb-6 border border-blue-100 group-hover:bg-primary group-hover:text-white transition-all duration-300">
+                <i class="fas fa-bolt text-xl"></i>
+            </div>
+            <h3 class="text-xl font-bold text-slate-900 mb-3">AI Generation</h3>
+            <p class="text-slate-500 text-sm leading-relaxed">
+                Our smart logic processes hundreds of constraints to deliver a conflict-free schedule in fractions of a second.
+            </p>
+        </div>
+
+        <div class="premium-card group">
+            <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center mb-6 border border-emerald-100 group-hover:bg-emerald-600 group-hover:text-white transition-all duration-300">
+                <i class="fas fa-check-double text-xl"></i>
+            </div>
+            <h3 class="text-xl font-bold text-slate-900 mb-3">Collision Guard</h3>
+            <p class="text-slate-500 text-sm leading-relaxed">
+                Built-in validation ensures no teacher or classroom is double-booked, maintaining institutional efficiency.
+            </p>
+        </div>
+
+        <div class="premium-card group">
+            <div class="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center mb-6 border border-indigo-100 group-hover:bg-indigo-600 group-hover:text-white transition-all duration-300">
+                <i class="fas fa-file-pdf text-xl"></i>
+            </div>
+            <h3 class="text-xl font-bold text-slate-900 mb-3">Print Ready</h3>
+            <p class="text-slate-500 text-sm leading-relaxed">
+                Export beautifully formatted PDF timetables for each class and teacher with a single click.
+            </p>
+        </div>
+    </div>
+    
+    <!-- Stats Banner -->
+    <div class="mt-32 p-12 bg-slate-900 rounded-[2rem] text-white flex flex-col md:flex-row items-center justify-around gap-12 relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-64 h-64 bg-primary/20 rounded-full blur-[100px]"></div>
+        
+        <div class="text-center">
+            <div class="text-4xl font-extrabold mb-2">100%</div>
+            <div class="text-slate-400 text-sm font-semibold uppercase tracking-widest">Automation</div>
+        </div>
+        <div class="h-12 w-[1px] bg-slate-800 hidden md:block"></div>
+        <div class="text-center">
+            <div class="text-4xl font-extrabold mb-2">18+</div>
+            <div class="text-slate-400 text-sm font-semibold uppercase tracking-widest">Departments</div>
+        </div>
+        <div class="h-12 w-[1px] bg-slate-800 hidden md:block"></div>
+        <div class="text-center">
+            <div class="text-4xl font-extrabold mb-2">Fast</div>
+            <div class="text-slate-400 text-sm font-semibold uppercase tracking-widest">Deployment</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    if (typeof gsap !== 'undefined') {
+        gsap.from('.premium-card', {
+            scrollTrigger: {
+                trigger: '#features',
+                start: "top 80%",
+            },
+            y: 40,
+            opacity: 0,
+            duration: 0.8,
+            stagger: 0.2,
+            ease: "power2.out"
+        });
+    }
+</script>
+{% endblock %}

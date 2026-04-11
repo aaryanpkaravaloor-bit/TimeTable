@@ -1,85 +1,60 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends "base.html" %}
+{% block title %}Sign In{% endblock %}
 
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Login | UKF Polytechnic Timetable</title>
-    <meta name="description" content="Login to UKF Polytechnic College Timetable System" />
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-</head>
-
-<body>
-    <header class="top-header">
-        <div class="college-branding">
-            <div class="college-logo-container">
-                <img src="{{ url_for('static', filename='img/logo.png') }}" alt="UKF Logo" class="college-logo-img">
+{% block content %}
+<div class="min-h-[70vh] flex flex-col items-center justify-center">
+    <div class="w-full max-w-md">
+        <!-- Brand Header -->
+        <div class="text-center mb-8">
+            <div class="inline-flex items-center justify-center w-16 h-16 bg-primary/10 text-primary rounded-2xl mb-4 border border-primary/10">
+                <i class="fas fa-calendar-check text-3xl"></i>
             </div>
-            <div class="college-info">
-                <h1>UKF Polytechnic College</h1>
-                <p>Kallambalam, Parippally, Kollam, Kerala</p>
-            </div>
-        </div>
-    </header>
-
-    <div class="landing-grid">
-        <!-- Project About Box -->
-        <div class="about-box">
-            <h2>Project Overview</h2>
-            <p>The <strong>UKF Polytechnic College Automatic Timetable Generator</strong> is an AI-powered office
-                automation system designed to streamline the complex task of scheduling academic sessions. This project
-                eliminates the manual effort involved in creating schedules and ensures a clash-free environment for
-                both faculty and students.</p>
-
-            <h3 style="margin: 1.5rem 0 1rem; color: var(--primary); text-transform: uppercase; font-size: 0.9rem;">Key
-                Features</h3>
-            <ul style="list-style: square; padding-left: 1.5rem; color: var(--text-muted); line-height: 1.8;">
-                <li><strong>Automatic Generation:</strong> Create weekly and single-day schedules instantly.</li>
-                <li><strong>Clash Prevention:</strong> Smart algorithm ensures zero teacher/class double-booking.</li>
-                <li><strong>Interactive Editing:</strong> Fine-tune generated schedules manually.</li>
-                <li><strong>PDF Export:</strong> Download professional schedules for distribution.</li>
-            </ul>
+            <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight">Welcome Back</h1>
+            <p class="text-slate-500 mt-2 font-medium">Please sign in to manage your institution</p>
         </div>
 
-        <!-- Login Box -->
-        <div class="login-form-box">
-            <h2 style="text-align:center; margin-bottom: 2rem; color: var(--primary);">STAFF LOGIN</h2>
-
-            {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-            {% for category, message in messages %}
-            <div class="alert alert-{{ category }}"
-                style="margin-bottom:1.5rem; border: 1px solid #ddd; padding: 0.8rem; font-size: 0.8rem; background: #fff5f5;">
-                {{ message }}
-            </div>
-            {% endfor %}
-            {% endif %}
-            {% endwith %}
-
+        <!-- Login Card -->
+        <div class="bg-white border border-slate-200 rounded-[2rem] shadow-xl shadow-slate-200/50 p-8 md:p-10">
             <form method="POST" action="{{ url_for('auth.login') }}">
-                <div class="form-group">
-                    <label class="form-label"><i class="fas fa-user"></i> Username</label>
-                    <input type="text" name="username" class="form-control" placeholder="Institutional ID" required
-                        autofocus />
-                </div>
-                <div class="form-group">
-                    <label class="form-label"><i class="fas fa-lock"></i> Password</label>
-                    <input type="password" name="password" class="form-control" placeholder="••••••••" required />
-                </div>
-                <button type="submit" class="btn-primary"><i class="fas fa-sign-in-alt"></i> Authenticate & Sign
-                    In</button>
-            </form>
+                <div class="space-y-6">
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2 px-1">Institutional ID</label>
+                        <div class="relative">
+                            <i class="fas fa-user absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                            <input type="text" name="username" class="premium-input !pl-12" placeholder="e.g. admin_ukf" required autofocus>
+                        </div>
+                    </div>
 
-            <div
-                style="margin-top:2rem; padding: 1rem; border-top: 1px dashed var(--border); font-size: 0.75rem; color: var(--text-muted); text-align: center;">
-                <p>Default Credentials:</p>
-                <strong>admin / admin123</strong> | <strong>teacher / teacher123</strong>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2 px-1">Secure Password</label>
+                        <div class="relative">
+                            <i class="fas fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                            <input type="password" name="password" class="premium-input !pl-12" placeholder="••••••••" required>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between px-1">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" class="w-4 h-4 rounded border-slate-300 text-primary focus:ring-primary">
+                            <span class="text-xs font-semibold text-slate-500">Stay signed in</span>
+                        </label>
+                        <a href="#" class="text-xs font-bold text-primary hover:underline">Forgot password?</a>
+                    </div>
+
+                    <button type="submit" class="premium-btn btn-primary w-full py-4 text-base !rounded-xl shadow-lg shadow-primary/20">
+                        Continue to Dashboard <i class="fas fa-arrow-right ml-2 text-sm opacity-70"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Footer Help -->
+        <div class="mt-8 p-6 bg-slate-100/50 rounded-2xl border border-slate-200/50 text-center">
+            <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">System Access Hint</p>
+            <div class="flex items-center justify-center gap-3">
+                <code class="px-3 py-1 bg-white border border-slate-200 text-slate-600 text-xs font-bold rounded-lg shadow-sm">admin / admin123</code>
             </div>
         </div>
     </div>
-
-    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
-</body>
-
-</html>
+</div>
+{% endblock %}

@@ -1,90 +1,92 @@
 {% extends "base.html" %}
-{% block title %}Edit Timetable{% endblock %}
+{% block title %}Edit Timetable | {{ history.name }}{% endblock %}
 
 {% block content %}
-<div class="page-header">
-    <div>
-        <div class="page-title">✏️ Edit Timetable</div>
-        <div class="page-subtitle">{{ history.name }}</div>
+<div class="fade-in">
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+        <div>
+            <h2 class="font-comic-title text-4xl pop-text text-comic-black">✏️ EDIT <span class="text-comic-pink">SCHEDULE</span></h2>
+            <p class="font-comic-body font-bold text-lg text-comic-black/70">{{ history.name }}</p>
+        </div>
+        <div class="flex gap-3">
+            <a href="{{ url_for('timetable.view_timetable', history_id=history.id) }}" class="comic-btn bg-comic-beige text-comic-black border-3 border-comic-black py-2 px-4 rounded-lg shadow-comic-sm font-comic-title text-sm">
+                ← CANCEL
+            </a>
+            <button type="submit" form="edit-form" class="comic-btn bg-comic-green text-white border-3 border-comic-black py-2 px-4 rounded-lg shadow-comic-sm font-comic-title text-sm">
+                💾 SAVE
+            </button>
+        </div>
     </div>
-    <a href="{{ url_for('timetable.view_timetable', history_id=history.id) }}" class="btn btn-secondary">← Cancel</a>
-</div>
 
-<div class="card">
-    <form method="POST" action="{{ url_for('timetable.edit_timetable', history_id=history.id) }}">
-        <div class="tt-wrapper">
-            <table class="tt-table">
+    <form method="POST" action="{{ url_for('timetable.edit_timetable', history_id=history.id) }}" id="edit-form">
+        <div class="comic-panel bg-white border-4 border-comic-black rounded-2xl shadow-comic hand-drawn-border overflow-hidden p-0" style="--rotation: 0deg; overflow-x: auto;">
+            <table class="data-table" style="min-width: 900px;">
                 <thead>
                     <tr>
-                        <th>Slot / Time</th>
-                        {% for day in days %}<th>{{ day }}</th>{% endfor %}
+                        <th style="width: 100px; text-align: center;">⏰ SLOT</th>
+                        {% for day in days %}
+                        <th style="text-align: center;">{{ day | upper }}</th>
+                        {% endfor %}
                     </tr>
                 </thead>
                 <tbody>
                     {% set slot_rows = [
-                    ('slot',1,'9:00–9:45'), ('slot',2,'9:45–10:30'),
-                    ('break','☕ Short Break','10:30–10:45'),
-                    ('slot',3,'10:45–11:30'), ('slot',4,'11:30–12:15'),
-                    ('lunch','🍽 Lunch Break','12:15–1:00'),
-                    ('slot',5,'1:00–1:45'), ('slot',6,'1:45–2:30'),
-                    ('break2','☕ Short Break','2:30–2:40'),
-                    ('slot',7,'2:40–3:27'), ('slot',8,'3:27–4:15')
+                        ('slot', 1, '09:00 - 09:45'),
+                        ('slot', 2, '09:45 - 10:30'),
+                        ('break', '☕', 'Short Break'),
+                        ('slot', 3, '10:45 - 11:30'),
+                        ('slot', 4, '11:30 - 12:15'),
+                        ('lunch', '🍽️', 'Lunch Break'),
+                        ('slot', 5, '13:00 - 13:45'),
+                        ('slot', 6, '13:45 - 14:30'),
+                        ('break', '☕', 'Short Break'),
+                        ('slot', 7, '14:40 - 15:27'),
+                        ('slot', 8, '15:27 - 16:15')
                     ] %}
+
                     {% for row in slot_rows %}
-                    {% if row[0] == 'slot' %}
-                    <tr>
-                        <td class="slot-label">
-                            <strong>S{{ row[1] }}</strong><br />
-                            <small style="color:var(--text-muted);font-size:0.7rem;">{{ row[2] }}</small>
-                        </td>
-                        {% for day in days %}
-                        <td class="tt-subject">
-                            {% set entry = grid.get(day, {}).get(row[1]) %}
-                            <!-- Subject Select -->
-                            <select name="subject_{{ day }}_{{ row[1] }}" class="form-select"
-                                style="font-size:0.75rem; padding:0.3rem 0.5rem; width: 100%; border: 1px solid var(--border); margin-bottom: 0.3rem;">
-                                <option value="">— NO SUBJECT —</option>
-                                {% for subj in subjects %}
-                                <option value="{{ subj.id }}" {% if entry and entry.subject_id==subj.id %}selected{%
-                                    endif %}>
-                                    {{ subj.name | upper }}
-                                </option>
-                                {% endfor %}
-                            </select>
-                            <!-- Teacher Override Select -->
-                            <select name="teacher_{{ day }}_{{ row[1] }}" class="form-select"
-                                style="font-size:0.75rem; padding:0.3rem 0.5rem; width: 100%; border: 1px solid var(--border); background: #f0fdf4;">
-                                <option value="">— DEFAULT TEACHER —</option>
-                                {% for t in all_teachers %}
-                                <option value="{{ t.id }}" {% if entry and entry.teacher_id==t.id %}selected{% endif %}>
-                                    {{ t.name | upper }}
-                                </option>
-                                {% endfor %}
-                            </select>
-                        </td>
-                        {% endfor %}
-                    </tr>
-                    {% elif row[0] == 'lunch' %}
-                    <tr>
-                        <td colspan="{{ days|length + 1 }}" class="tt-lunch">
-                            {{ row[1] }} | {{ row[2] }}
-                        </td>
-                    </tr>
-                    {% else %}
-                    <tr>
-                        <td colspan="{{ days|length + 1 }}" class="tt-break">
-                            {{ row[1] }} | {{ row[2] }}
-                        </td>
-                    </tr>
-                    {% endif %}
+                        {% if row[0] == 'slot' %}
+                        <tr>
+                            <td style="text-align: center; background: white; border-right: 3px solid #0A0A0A;">
+                                <div class="font-comic-title text-lg text-comic-blue">S{{ row[1] }}</div>
+                                <div class="font-comic text-xs text-comic-black/40">{{ row[2] }}</div>
+                            </td>
+                            {% for day in days %}
+                                <td style="padding: 0.5rem; border-right: 2px solid #0A0A0A;">
+                                    {% set entry = grid.get(day, {}).get(row[1]) %}
+                                    <div class="flex flex-col gap-1">
+                                        <select name="subject_{{ day }}_{{ row[1] }}" class="form-control" style="font-size: 0.7rem; padding: 0.35rem;">
+                                            <option value="">— NONE —</option>
+                                            {% for subj in subjects %}
+                                            <option value="{{ subj.id }}" {% if entry and entry.subject_id == subj.id %}selected{% endif %}>
+                                                {{ subj.name | upper }}
+                                            </option>
+                                            {% endfor %}
+                                        </select>
+                                        <select name="teacher_{{ day }}_{{ row[1] }}" class="form-control" style="font-size: 0.65rem; padding: 0.35rem; background: #f0fdf4; border-color: #22C55E;">
+                                            <option value="">— DEFAULT —</option>
+                                            {% for t in all_teachers %}
+                                            <option value="{{ t.id }}" {% if entry and entry.teacher_id == t.id %}selected{% endif %}>
+                                                {{ t.name }}
+                                            </option>
+                                            {% endfor %}
+                                        </select>
+                                        <div class="font-comic text-[0.55rem] text-comic-green font-bold">OVERRIDE</div>
+                                    </div>
+                                </td>
+                            {% endfor %}
+                        </tr>
+                        {% else %}
+                        <tr style="background: {% if row[0] == 'lunch' %}#FBBF24{% else %}#F5E6D3{% endif %};">
+                            <td style="text-align: center; border-right: 3px solid #0A0A0A;" class="font-comic-title text-lg">{{ row[2] }}</td>
+                            <td colspan="{{ days|length }}" style="text-align: center;" class="font-comic-title text-lg text-comic-black/50">
+                                {{ row[1] }} — BREAK TIME
+                            </td>
+                        </tr>
+                        {% endif %}
                     {% endfor %}
                 </tbody>
             </table>
-        </div>
-        <div style="margin-top:1rem;display:flex;gap:0.75rem;padding-top:1rem;border-top:1px solid var(--border);">
-            <button type="submit" class="btn btn-primary">💾 Save Changes</button>
-            <a href="{{ url_for('timetable.view_timetable', history_id=history.id) }}"
-                class="btn btn-secondary">Cancel</a>
         </div>
     </form>
 </div>

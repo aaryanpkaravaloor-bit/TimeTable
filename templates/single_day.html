@@ -2,99 +2,114 @@
 {% block title %}Single-Day Timetable{% endblock %}
 
 {% block content %}
-<div class="page-header">
-    <div>
-        <div class="page-title">📆 Single-Day Timetable</div>
-        <div class="page-subtitle">Generate a timetable for just one day</div>
+<div class="fade-in">
+    <div class="mb-6">
+        <h2 class="font-comic-title text-5xl pop-text text-comic-black transform -rotate-1">📅 SINGLE <span class="text-comic-blue">DAY</span> ⚡</h2>
+        <p class="font-comic-body font-bold text-lg text-comic-black/70 mt-2">Generate a focused schedule for one academic day!</p>
     </div>
-</div>
 
-<div class="card" style="border: 2px solid var(--primary); background: #fff;">
-    <div style="display:grid;grid-template-columns:380px 1fr;gap:2rem;align-items:start;">
-        <div style="padding-right: 2rem; border-right: 1.5px solid var(--border);">
-            <div class="card-header"
-                style="border-bottom: 2px solid var(--primary); padding-bottom: 0.75rem; margin-bottom: 1.5rem;">
-                <div class="card-title"><i class="fas fa-sliders"></i> CONFIGURE DAY</div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+        <!-- Configuration Card -->
+        <div class="comic-panel bg-comic-blue border-4 border-comic-black p-6 rounded-2xl shadow-comic hand-drawn-border" style="--rotation: -1deg;">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="bg-white border-3 border-comic-black px-3 py-1 font-comic-title text-sm rounded-lg shadow-comic-sm">
+                    ⚙️ CONFIGURATION
+                </span>
             </div>
-            <form method="POST" action="{{ url_for('single_day.single_day') }}">
-                <div class="form-group">
-                    <label class="form-label">INSTITUTIONAL CLASS</label>
-                    <select name="course_id" class="form-control" style="font-size: 0.8rem; font-weight: 700;" required>
-                        <option value="">— CHOOSE A CLASS —</option>
+            <form method="POST" action="{{ url_for('single_day.single_day') }}" id="single-day-form">
+                <div class="mb-4">
+                    <label class="font-comic-title text-lg block mb-2 text-white">🏫 SELECT CLASS</label>
+                    <select name="course_id" class="form-control" required>
+                        <option value="">— Choose a Class —</option>
                         {% for c in courses %}
-                        <option value="{{ c.id }}">{{ c.code | upper }} – {{ c.name | upper }} (SEM {{ c.semester }})
-                        </option>
+                        <option value="{{ c.id }}">{{ c.code }} – {{ c.name }} (Sem {{ c.semester }})</option>
                         {% endfor %}
                     </select>
                 </div>
-                <div class="form-group">
-                    <label class="form-label">ACADEMIC DAY</label>
-                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;margin-top:0.25rem;">
+                
+                <div class="mb-6">
+                    <label class="font-comic-title text-lg block mb-2 text-white">📅 PICK A DAY</label>
+                    <div class="grid grid-cols-3 gap-3">
                         {% for day in days %}
-                        <label style="display:flex;align-items:center;gap:0.5rem;
-                             padding:0.75rem; border:1px solid var(--border);
-                             cursor:pointer; transition:all 0.1s; font-size:0.75rem; font-weight: 900;"
-                            id="day-label-{{ day }}">
-                            <input type="radio" name="day_name" value="{{ day }}" style="accent-color:var(--primary);"
-                                onchange="highlightDay(this)" />
-                            {{ day | upper }}
+                        <label class="day-selector bg-white border-3 border-comic-black p-3 rounded-lg text-center cursor-pointer font-comic-body font-bold text-sm shadow-comic-sm transform hover:scale-105 transition-all" id="day-label-{{ day }}">
+                            <input type="radio" name="day_name" value="{{ day }}" required onchange="highlightDay(this)" class="hidden" />
+                            <span>{{ day }}</span>
                         </label>
                         {% endfor %}
                     </div>
                 </div>
-                <button type="submit" class="top-btn"
-                    style="width:100%; padding: 1rem; background: var(--primary); color: #fff; margin-top: 1rem; font-weight: 900;">
-                    <i class="fas fa-calendar-check"></i> GENERATE DAY SCHEDULE
+
+                <button type="submit" class="comic-btn w-full bg-comic-pink text-white border-4 border-comic-black py-3 rounded-xl shadow-comic font-comic-title text-xl">
+                    🚀 GENERATE DAY!
                 </button>
             </form>
         </div>
 
-        <div>
-            <div class="card-title" style="margin-bottom:1.5rem; font-size: 0.85rem;"><i class="fas fa-circle-info"></i>
-                ABOUT SINGLE-DAY OPERATION</div>
-            <div style="font-size:0.8rem; color:var(--text-muted); line-height:1.8; font-weight: 700;">
-                <p>Generate a timetable for <strong style="color:var(--primary);">JUST ONE ACADEMIC DAY</strong>. This
-                    mode is prioritizing:</p>
-                <ul style="margin:1rem 0; padding-left: 1.25rem; list-style: square;">
-                    <li>SPECIAL INSTITUTIONAL EVENTS</li>
-                    <li>HOLIDAY RE-SCHEDULING</li>
-                    <li>TEMPORARY FACULTY ARRANGEMENTS</li>
-                </ul>
-                <p>REGULATORY CONSTRAINTS:</p>
-                <div style="margin-top:1rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
-                    <div style="padding: 0.75rem; border: 1px solid var(--border); background: #f8fafc;">
-                        <i class="fas fa-check" style="color: var(--accent);"></i> 8 SUBJECT SLOTS
-                    </div>
-                    <div style="padding: 0.75rem; border: 1px solid var(--border); background: #f8fafc;">
-                        <i class="fas fa-check" style="color: var(--accent);"></i> 2 SHORT BREAKS
-                    </div>
-                    <div style="padding: 0.75rem; border: 1px solid var(--border); background: #f8fafc;">
-                        <i class="fas fa-check" style="color: var(--accent);"></i> 1 LUNCH BREAK
-                    </div>
-                    <div style="padding: 0.75rem; border: 1px solid var(--border); background: #f8fafc;">
-                        <i class="fas fa-shield-halved" style="color: var(--accent);"></i> ZERO CLASH
-                    </div>
+        <!-- Info Card -->
+        <div class="comic-panel bg-comic-yellow border-4 border-comic-black p-6 rounded-2xl shadow-comic hand-drawn-border" style="--rotation: 1.5deg;">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="bg-white border-3 border-comic-black px-3 py-1 font-comic-title text-sm rounded-lg shadow-comic-sm">
+                    💡 USE CASES
+                </span>
+            </div>
+            <div class="space-y-3">
+                <div class="bg-white border-3 border-comic-black p-3 rounded-lg shadow-comic-sm font-comic-body font-bold text-sm transform -rotate-0.5 hover:rotate-0 transition-all">
+                    ⭐ Special Campus Events
+                </div>
+                <div class="bg-white border-3 border-comic-black p-3 rounded-lg shadow-comic-sm font-comic-body font-bold text-sm transform rotate-0.5 hover:rotate-0 transition-all">
+                    🔄 Holiday Compensation Days
+                </div>
+                <div class="bg-white border-3 border-comic-black p-3 rounded-lg shadow-comic-sm font-comic-body font-bold text-sm transform -rotate-1 hover:rotate-0 transition-all">
+                    🎭 Temporary Faculty Arrangements
+                </div>
+            </div>
+
+            <div class="bg-white border-4 border-comic-black p-4 rounded-xl mt-4 halftone-bg">
+                <div class="font-comic-title text-lg mb-3">🛡️ SYSTEM GUARANTEES</div>
+                <div class="grid grid-cols-2 gap-3 font-comic-body font-bold text-sm">
+                    <div class="flex items-center gap-2">✅ 8 Subject Slots</div>
+                    <div class="flex items-center gap-2">✅ 3 Break Intervals</div>
+                    <div class="flex items-center gap-2">✅ Zero Clashes</div>
+                    <div class="flex items-center gap-2">✅ Smart Distribution</div>
                 </div>
             </div>
         </div>
     </div>
 </div>
+
+<!-- Loading Overlay -->
+<div id="loading" style="position: fixed; inset: 0; background: rgba(245, 230, 211, 0.9); display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 9999;">
+    <div class="font-comic-title text-6xl pop-text text-comic-blue mb-4 animate-bounce">📅</div>
+    <div class="font-comic-title text-3xl pop-text text-comic-black mb-2">SCHEDULING...</div>
+    <div class="font-comic-body font-bold text-lg text-comic-black/70">Generating your day. Stand by!</div>
+</div>
+
+<style>
+    .day-selector.active {
+        background: #F43F5E !important;
+        color: white !important;
+        transform: scale(1.05);
+    }
+</style>
 {% endblock %}
 
 {% block scripts %}
 <script>
     function highlightDay(input) {
-        document.querySelectorAll('[id^="day-label-"]').forEach(el => {
-            el.style.borderColor = 'var(--border)';
-            el.style.background = 'transparent';
-            el.style.color = 'var(--text-main)';
-        });
+        document.querySelectorAll('.day-selector').forEach(el => el.classList.remove('active'));
         const lbl = document.getElementById('day-label-' + input.value);
-        if (lbl) {
-            lbl.style.borderColor = 'var(--primary)';
-            lbl.style.background = '#002b5c';
-            lbl.style.color = '#fff';
-        }
+        if (lbl) lbl.classList.add('active');
+    }
+
+    document.getElementById('single-day-form').addEventListener('submit', function() {
+        document.getElementById('loading').style.display = 'flex';
+    });
+
+    if(typeof gsap !== "undefined") {
+        gsap.from('.comic-panel', {
+            duration: 0.6, y: 40, opacity: 0, stagger: 0.15,
+            ease: 'back.out(1.5)'
+        });
     }
 </script>
 {% endblock %}

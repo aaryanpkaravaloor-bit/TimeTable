@@ -2,112 +2,280 @@
 {% block title %}Dashboard{% endblock %}
 
 {% block content %}
-<section class="dashboard-hero">
-    <h2>Welcome, {{ current_user.full_name or current_user.username }}!</h2>
-    <p>Universal Knowledge Foundation - Academic Timetable Management System</p>
-</section>
-
-<!-- Stats -->
-<div class="stats-grid">
-    <div class="stat-card">
-        <div class="stat-value"><i class="fas fa-school"
-                style="color: var(--primary); font-size: 1.5rem; margin-right: 0.5rem;"></i> {{ total_courses }}</div>
-        <div class="stat-label">Total Classes</div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-value"><i class="fas fa-users-rectangle"
-                style="color: var(--primary); font-size: 1.5rem; margin-right: 0.5rem;"></i> {{ total_teachers }}</div>
-        <div class="stat-label">Faculty Members</div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-value"><i class="fas fa-book-bookmark"
-                style="color: var(--primary); font-size: 1.5rem; margin-right: 0.5rem;"></i> {{ total_subjects }}</div>
-        <div class="stat-label">Active Subjects</div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-value"><i class="fas fa-calendar-check"
-                style="color: var(--primary); font-size: 1.5rem; margin-right: 0.5rem;"></i> {{ total_timetables }}
+<div class="space-y-8">
+    <!-- Header Section -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight">Institutional Dashboard</h1>
+            <p class="text-slate-500 font-medium">Welcome back, <span class="text-primary font-bold">{{ current_user.full_name or current_user.username }}</span>. Here's what's happening today.</p>
         </div>
-        <div class="stat-label">Saved Schedules</div>
-    </div>
-</div>
-
-<!-- Quick Actions + Recent Activity -->
-<div style="display:grid;grid-template-columns:1.5fr 1fr;gap:2rem;">
-
-    <!-- Quick Actions -->
-    <div class="card">
-        <div class="card-header">
-            <div class="card-title"><i class="fas fa-bolt"></i> System Operations</div>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:1rem;">
-            <a href="{{ url_for('timetable.generate') }}" class="btn btn-primary" style="justify-content:center;">
-                <i class="fas fa-calendar-days"></i> Generate Weekly Timetable
+        <div class="flex gap-3">
+            <a href="{{ url_for('timetable.generate') }}" class="premium-btn btn-primary">
+                <i class="fas fa-plus-circle"></i> New Timetable
             </a>
-            <a href="{{ url_for('single_day.single_day') }}" class="btn btn-secondary" style="justify-content:center;">
-                <i class="fas fa-clock-rotate-left"></i> Generate Single-Day Timetable
+            <a href="{{ url_for('messages.index') }}" class="premium-btn btn-outline relative">
+                <i class="fas fa-comment-dots"></i> Messages
+                <span class="absolute -top-1 -right-1 flex h-3 w-3">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-3 w-3 bg-primary"></span>
+                </span>
             </a>
-            <a href="{{ url_for('history.history') }}" class="btn btn-secondary" style="justify-content:center;">
-                <i class="fas fa-boxes-stacked"></i> View Archive / History
-            </a>
-            {% if current_user.role == 'admin' %}
-            <a href="{{ url_for('auth.register') }}" class="btn btn-secondary" style="justify-content:center;">
-                <i class="fas fa-user-plus"></i> Add Institutional User
-            </a>
-            {% endif %}
         </div>
     </div>
 
-    <!-- Recent Timetables -->
-    <div class="card">
-        <div class="card-header">
-            <div class="card-title">Recent Activity</div>
-            <a href="{{ url_for('history.history') }}" class="btn btn-sm btn-secondary"
-                style="padding: 0.2rem 0.6rem; font-size: 0.7rem;">ALL</a>
-        </div>
-        {% if recent %}
-        <div style="display:flex;flex-direction:column;gap:0.75rem;">
-            {% for r in recent %}
-            <div
-                style="padding:0.75rem; background:#f8fafc; border:1px solid var(--border); border-left: 4px solid var(--primary);">
-                <div style="font-size:0.85rem;font-weight:900; color: var(--primary);">{{ r.name | truncate(40) }}</div>
-                <div style="font-size:0.7rem;color:var(--text-muted); margin-top: 0.2rem;">
-                    {{ r.created_at.strftime('%d %b %Y | %I:%M %p') }}
-                    {% if r.is_single_day %}<span
-                        style="background:var(--accent); color:#fff; padding: 2px 4px; font-size: 0.6rem; font-weight: 800; margin-left: 5px;">SINGLE
-                        DAY</span>{% endif %}
+    <!-- Stats Matrix -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="premium-card !p-0 overflow-hidden">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Faculty Count</span>
+                    <div class="w-8 h-8 bg-blue-50 text-primary rounded-lg flex items-center justify-center">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
                 </div>
-                <div style="margin-top: 0.6rem;">
-                    <a href="{{ url_for('timetable.view_timetable', history_id=r.id) }}" class="top-btn"
-                        style="padding: 2px 8px; font-size: 0.65rem;">VIEW SCHEDULE</a>
+                <div class="text-3xl font-extrabold text-slate-900">{{ total_teachers }}</div>
+                <div class="flex items-center gap-1 mt-2 text-xs font-bold text-emerald-600">
+                    <i class="fas fa-caret-up"></i> Active Profiles
                 </div>
             </div>
-            {% endfor %}
+            <div class="h-1 bg-blue-100">
+                <div class="h-full bg-primary" style="width: 75%"></div>
+            </div>
         </div>
-        {% else %}
-        <div style="text-align:center;padding:2rem;color:var(--text-muted);">
-            <div style="font-size:0.85rem; font-weight: 700;">No recent activity records.</div>
-        </div>
-        {% endif %}
-    </div>
-</div>
 
-<!-- Classes Overview -->
-<div class="card" style="margin-top:1rem;">
-    <div class="card-header">
-        <div class="card-title">Institutional Classes Overview ({{ total_courses }})</div>
-    </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1rem;">
-        {% for c in courses %}
-        <div
-            style="padding:1rem; background:#f8fafc; border:1.5px solid var(--border); border-left: 6px solid var(--primary);">
-            <div style="font-weight:900; font-size:1rem; color: var(--primary);">{{ c.code }}</div>
-            <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom: 0.5rem;">{{ c.name }}</div>
-            <div
-                style="background:var(--primary); color:#fff; display:inline-block; padding: 2px 6px; font-size: 0.65rem; font-weight: 900;">
-                SEM {{ c.semester }}</div>
+        <div class="premium-card !p-0 overflow-hidden">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Active Classes</span>
+                    <div class="w-8 h-8 bg-indigo-50 text-indigo-600 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-school"></i>
+                    </div>
+                </div>
+                <div class="text-3xl font-extrabold text-slate-900">{{ total_courses }}</div>
+                <div class="flex items-center gap-1 mt-2 text-xs font-bold text-emerald-600">
+                    <i class="fas fa-caret-up"></i> High Capacity
+                </div>
+            </div>
+            <div class="h-1 bg-indigo-100">
+                <div class="h-full bg-indigo-600" style="width: 60%"></div>
+            </div>
         </div>
-        {% endfor %}
+
+        <div class="premium-card !p-0 overflow-hidden">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Subject Lab</span>
+                    <div class="w-8 h-8 bg-emerald-50 text-emerald-600 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-book-open"></i>
+                    </div>
+                </div>
+                <div class="text-3xl font-extrabold text-slate-900">{{ total_subjects }}</div>
+                <div class="flex items-center gap-1 mt-2 text-xs font-bold text-slate-400">
+                    Total Curriculum
+                </div>
+            </div>
+            <div class="h-1 bg-emerald-100">
+                <div class="h-full bg-emerald-600" style="width: 85%"></div>
+            </div>
+        </div>
+
+        <div class="premium-card !p-0 overflow-hidden">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Storage Used</span>
+                    <div class="w-8 h-8 bg-amber-50 text-amber-600 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-database"></i>
+                    </div>
+                </div>
+                <div class="text-3xl font-extrabold text-slate-900">{{ total_timetables }}</div>
+                <div class="flex items-center gap-1 mt-2 text-xs font-bold text-amber-600">
+                    Historical Files
+                </div>
+            </div>
+            <div class="h-1 bg-amber-100">
+                <div class="h-full bg-amber-600" style="width: 45%"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts & Lists -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Visualization Area -->
+        <div class="lg:col-span-2 space-y-8">
+            <div class="premium-card">
+                <div class="flex items-center justify-between mb-8">
+                    <h3 class="text-lg font-bold text-slate-900">Institutional Distribution</h3>
+                    <div class="flex gap-2">
+                        <button class="px-3 py-1 text-xs font-bold bg-slate-100 text-slate-600 rounded-full border border-slate-200">Weekly View</button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="h-64 flex items-center justify-center relative">
+                        <canvas id="rolesChart"></canvas>
+                    </div>
+                    <div class="h-64 flex items-center justify-center relative">
+                        <canvas id="deptsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="premium-card">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-lg font-bold text-slate-900">Recent Master Schedules</h3>
+                    <a href="{{ url_for('history.history') }}" class="text-xs font-bold text-primary hover:underline">View All Archive</a>
+                </div>
+                
+                <div class="table-wrapper !border-none !shadow-none">
+                    <table class="premium-table">
+                        <thead>
+                            <tr>
+                                <th>Schedule Reference</th>
+                                <th>Generated At</th>
+                                <th>Entity Type</th>
+                                <th class="text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in recent %}
+                            <tr>
+                                <td class="font-bold text-slate-900">{{ r.name | truncate(25) }}</td>
+                                <td class="text-slate-500 font-medium">{{ r.created_at.strftime('%d %b, %H:%M') }}</td>
+                                <td>
+                                    {% if r.is_single_day %}
+                                    <span class="px-2 py-1 bg-amber-50 text-amber-600 text-[10px] font-bold rounded-full border border-amber-100">Single Day</span>
+                                    {% else %}
+                                    <span class="px-2 py-1 bg-blue-50 text-primary text-[10px] font-bold rounded-full border border-blue-100">Full Week</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-right">
+                                    <a href="{{ url_for('timetable.view_timetable', history_id=r.id) }}" class="text-primary font-bold text-sm hover:underline">View File</a>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center py-8 text-slate-400 font-medium">No recent schedules generated yet.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar List -->
+        <div class="space-y-8">
+            <div class="premium-card">
+                <h3 class="text-lg font-bold text-slate-900 mb-6">Quick Navigation</h3>
+                <nav class="space-y-2">
+                    <a href="{{ url_for('timetable.generate') }}" class="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 border border-transparent hover:border-slate-100 transition-all group">
+                        <div class="w-10 h-10 bg-blue-50 text-primary rounded-lg flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-all">
+                            <i class="fas fa-magic"></i>
+                        </div>
+                        <div>
+                            <div class="text-sm font-bold text-slate-900">Generate New</div>
+                            <div class="text-[11px] text-slate-400 font-bold uppercase">Automated Sizing</div>
+                        </div>
+                    </a>
+                    <a href="{{ url_for('manage.teachers') }}" class="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 border border-transparent hover:border-slate-100 transition-all group">
+                        <div class="w-10 h-10 bg-indigo-50 text-indigo-600 rounded-lg flex items-center justify-center group-hover:bg-indigo-600 group-hover:text-white transition-all">
+                            <i class="fas fa-users-cog"></i>
+                        </div>
+                        <div>
+                            <div class="text-sm font-bold text-slate-900">Manage Faculty</div>
+                            <div class="text-[11px] text-slate-400 font-bold uppercase">Profiles & Load</div>
+                        </div>
+                    </a>
+                    <a href="{{ url_for('single_day.single_day') }}" class="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 border border-transparent hover:border-slate-100 transition-all group">
+                        <div class="w-10 h-10 bg-emerald-50 text-emerald-600 rounded-lg flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition-all">
+                            <i class="fas fa-calendar-day"></i>
+                        </div>
+                        <div>
+                            <div class="text-sm font-bold text-slate-900">Day Optimizer</div>
+                            <div class="text-[11px] text-slate-400 font-bold uppercase">One-off Scheduling</div>
+                        </div>
+                    </a>
+                </nav>
+            </div>
+
+            <div class="premium-card bg-primary text-white border-none shadow-xl shadow-primary/20">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-info-circle text-lg"></i>
+                    </div>
+                    <h3 class="text-lg font-bold">System Status</h3>
+                </div>
+                <p class="text-white/80 text-sm font-medium leading-relaxed mb-6">
+                    Timetable generator engine is operating at full capacity. All constraint protocols are active.
+                </p>
+                <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-white/50">
+                    <span class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></span>
+                    Operational
+                </div>
+            </div>
+        </div>
     </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const rolesData = {{ chart_data_roles | default('{}') | safe }};
+    const deptsData = {{ chart_data_depts | default('{}') | safe }};
+
+    Chart.defaults.font.family = "'Inter', sans-serif";
+    Chart.defaults.font.weight = '600';
+    Chart.defaults.color = '#64748b';
+
+    // Roles Doughnut
+    new Chart(document.getElementById('rolesChart').getContext('2d'), {
+        type: 'doughnut',
+        data: {
+            labels: Object.keys(rolesData),
+            datasets: [{
+                data: Object.values(rolesData),
+                backgroundColor: ['#2563eb', '#6366f1', '#10b981', '#f59e0b', '#ef4444'],
+                borderWidth: 0,
+                hoverOffset: 12
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '75%',
+            plugins: {
+                legend: { position: 'bottom', labels: { padding: 20, usePointStyle: true, pointStyle: 'circle' } },
+                title: { display: true, text: 'Role Breakdown', padding: 20, font: { size: 14, family: 'Outfit', weight: 'bold' }, color: '#0f172a' }
+            }
+        }
+    });
+
+    // Departments Bar
+    new Chart(document.getElementById('deptsChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: Object.keys(deptsData),
+            datasets: [{
+                label: 'Faculty Members',
+                data: Object.values(deptsData),
+                backgroundColor: '#3b82f6',
+                borderRadius: 8,
+                barThickness: 24
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                title: { display: true, text: 'Faculty per Dept', padding: 20, font: { size: 14, family: 'Outfit', weight: 'bold' }, color: '#0f172a' }
+            },
+            scales: {
+                x: { grid: { display: false } },
+                y: { grid: { borderDash: [4, 4], color: '#e2e8f0' } }
+            }
+        }
+    });
+});
+</script>
 {% endblock %}

@@ -2,118 +2,135 @@
 {% block title %}Manage Subjects{% endblock %}
 
 {% block content %}
-<div class="page-header">
-    <div>
-        <div class="page-title">📖 Manage Subjects</div>
-        <div class="page-subtitle">Assign subjects, labs & workshops to classes and teachers</div>
-    </div>
-</div>
-
-<div style="display:grid; grid-template-columns: 1fr 2fr; gap: 1.5rem;">
-    <!-- Add/Edit Form -->
-    <div class="card">
-        <div class="card-header">
-            <div class="card-title">{% if edit_subject %}✏️ Edit Subject{% else %}➕ Add New Subject{% endif %}</div>
+<div class="space-y-6">
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight">Curriculum Management</h1>
+            <p class="text-slate-500 font-medium">Define subjects, assign faculty, and configure weekly credit hours.</p>
         </div>
-        <form method="POST"
-            action="{% if edit_subject %}{{ url_for('manage.edit_subject', id=edit_subject.id) }}{% else %}{{ url_for('manage.subjects') }}{% endif %}">
-            <div class="form-group">
-                <label class="form-label">Subject Name</label>
-                <input type="text" name="name" class="form-control" placeholder="e.g. Surveying"
-                    value="{{ edit_subject.name if edit_subject else '' }}" required>
-            </div>
-            <div class="form-group">
-                <label class="form-label">Subject Code</label>
-                <input type="text" name="code" class="form-control" placeholder="e.g. SU201"
-                    value="{{ edit_subject.code if edit_subject else '' }}">
-            </div>
-            <div class="form-group">
-                <label class="form-label"><i class="fas fa-flask"></i> Subject Type</label>
-                <select name="subject_type" class="form-select">
-                    <option value="theory" {% if edit_subject and edit_subject.subject_type=='theory' %}selected{% endif
-                        %}>📘 Theory</option>
-                    <option value="lab" {% if edit_subject and edit_subject.subject_type=='lab' %}selected{% endif %}>🔬
-                        Lab (3-Slot Block)</option>
-                    <option value="workshop" {% if edit_subject and edit_subject.subject_type=='workshop' %}selected{%
-                        endif %}>🔧 Workshop (3-Slot Block)</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label class="form-label">Class / Semester</label>
-                <select name="course_id" class="form-select" required>
-                    {% for c in courses %}
-                    <option value="{{ c.id }}" {% if edit_subject and edit_subject.course_id==c.id %}selected{% endif
-                        %}>{{ c.code }} – {{ c.name }} (Sem {{ c.semester }})</option>
-                    {% endfor %}
-                </select>
-            </div>
-            <div class="form-group">
-                <label class="form-label">Assigned Teacher</label>
-                <select name="teacher_id" class="form-select" required>
-                    {% for t in teachers %}
-                    <option value="{{ t.id }}" {% if edit_subject and edit_subject.teacher_id==t.id %}selected{% endif
-                        %}>{{ t.name }} ({{ t.department }})</option>
-                    {% endfor %}
-                </select>
-            </div>
-            <div class="form-group">
-                <label class="form-label">Hours Per Week <small style="color:var(--text-muted);">(Lab/Workshop use 3
-                        slots/session)</small></label>
-                <input type="number" name="hours" class="form-control"
-                    value="{{ edit_subject.hours_per_week if edit_subject else 5 }}" min="1" max="10">
-            </div>
-            <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">{% if edit_subject
-                %}Update Subject{% else %}Add Subject{% endif %}</button>
-            {% if edit_subject %}
-            <a href="{{ url_for('manage.subjects') }}" class="btn btn-secondary"
-                style="width:100%; justify-content:center; margin-top:0.5rem; text-decoration:none; text-align:center;">Cancel</a>
-            {% endif %}
-        </form>
     </div>
 
-    <!-- List -->
-    <div class="card">
-        <div class="card-header">
-            <div class="card-title">📋 Subject Assignments</div>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Input Panel -->
+        <div class="lg:col-span-1">
+            <div class="premium-card sticky top-28">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center">
+                        <i class="fas {% if edit_subject %}fa-edit{% else %}fa-book{% endif %} text-lg"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900">{% if edit_subject %}Edit Subject{% else %}New Subject{% endif %}</h3>
+                </div>
+
+                <form method="POST" action="{% if edit_subject %}{{ url_for('manage.edit_subject', id=edit_subject.id) }}{% else %}{{ url_for('manage.subjects') }}{% endif %}">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 px-1">Subject Name</label>
+                            <input type="text" name="name" class="premium-input" placeholder="e.g. Structural Design" value="{{ edit_subject.name if edit_subject else '' }}" required>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 px-1">Code</label>
+                                <input type="text" name="code" class="premium-input" placeholder="SD202" value="{{ edit_subject.code if edit_subject else '' }}">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 px-1">Session Type</label>
+                                <select name="subject_type" class="premium-input">
+                                    <option value="theory" {% if edit_subject and edit_subject.subject_type == 'theory' %}selected{% endif %}>Theory</option>
+                                    <option value="lab" {% if edit_subject and edit_subject.subject_type == 'lab' %}selected{% endif %}>Laboratory</option>
+                                    <option value="workshop" {% if edit_subject and edit_subject.subject_type == 'workshop' %}selected{% endif %}>Workshop</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 px-1">Assigned Class</label>
+                            <select name="course_id" class="premium-input" required>
+                                {% for c in courses %}
+                                <option value="{{ c.id }}" {% if edit_subject and edit_subject.course_id == c.id %}selected{% endif %}>{{ c.code }} (Sem {{ c.semester }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 px-1">Lead Instructor</label>
+                            <select name="teacher_id" class="premium-input" required>
+                                {% for t in teachers %}
+                                <option value="{{ t.id }}" {% if edit_subject and edit_subject.teacher_id == t.id %}selected{% endif %}>{{ t.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 px-1">Weekly Load (Hours)</label>
+                            <input type="number" name="hours" class="premium-input" value="{{ edit_subject.hours_per_week if edit_subject else 4 }}" min="1" max="12">
+                        </div>
+
+                        <div class="pt-4 space-y-3">
+                            <button type="submit" class="premium-btn btn-primary w-full !bg-emerald-600 hover:!bg-emerald-700 shadow-lg shadow-emerald-600/20">
+                                {% if edit_subject %}Update Subject{% else %}Register Subject{% endif %}
+                            </button>
+                            {% if edit_subject %}
+                            <a href="{{ url_for('manage.subjects') }}" class="premium-btn btn-outline w-full text-xs font-bold uppercase tracking-widest">
+                                Cancel
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </form>
+            </div>
         </div>
-        <table class="data-table">
-            <thead>
-                <tr>
-                    <th>Subject</th>
-                    <th>Type</th>
-                    <th>Class</th>
-                    <th>Teacher</th>
-                    <th>Hrs/Wk</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for s in subjects %}
-                <tr>
-                    <td style="font-weight:600;">{{ s.name }}</td>
-                    <td>
-                        {% if s.subject_type == 'lab' %}
-                        <span class="badge badge-orange">🔬 Lab</span>
-                        {% elif s.subject_type == 'workshop' %}
-                        <span class="badge badge-purple">🔧 Workshop</span>
-                        {% else %}
-                        <span class="badge badge-blue">📘 Theory</span>
-                        {% endif %}
-                    </td>
-                    <td><span class="badge badge-purple">{{ s.course.code if s.course else 'N/A' }}</span></td>
-                    <td>{{ s.teacher.name if s.teacher else 'N/A' }}</td>
-                    <td>{% if s.subject_type in ('lab','workshop') %}3 slots{% else %}{{ s.hours_per_week }}{% endif %}
-                    </td>
-                    <td>
-                        <a href="{{ url_for('manage.edit_subject', id=s.id) }}" class="top-btn"
-                            style="padding: 0.3rem 0.6rem; font-size: 0.65rem;">
-                            <i class="fas fa-edit" style="margin:0;"></i>
-                        </a>
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+
+        <!-- Table Panel -->
+        <div class="lg:col-span-2">
+            <div class="table-wrapper">
+                <div class="bg-white px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                    <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Curriculum Inventory</h3>
+                    <span class="px-3 py-1 bg-emerald-50 text-emerald-600 text-[10px] font-bold rounded-full border border-emerald-100 uppercase tracking-widest">{{ subjects|length }} Total</span>
+                </div>
+                <table class="premium-table">
+                    <thead>
+                        <tr>
+                            <th>Subject (Code)</th>
+                            <th>Class</th>
+                            <th>Teacher</th>
+                            <th class="text-center">Type</th>
+                            <th class="text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in subjects %}
+                        <tr class="group">
+                            <td>
+                                <div class="font-bold text-slate-900">{{ s.name }}</div>
+                                <div class="text-[10px] text-slate-400 font-bold uppercase">{{ s.code or 'N/A' }}</div>
+                            </td>
+                            <td>
+                                <span class="font-bold text-primary text-xs">{{ s.course.code if s.course else '—' }}</span>
+                            </td>
+                            <td>
+                                <span class="font-medium text-slate-500 text-xs">{{ s.teacher.name if s.teacher else 'Unassigned' }}</span>
+                            </td>
+                            <td class="text-center">
+                                {% if s.subject_type == 'lab' %}
+                                <span class="px-2 py-0.5 bg-amber-50 text-amber-600 text-[9px] font-bold rounded-md border border-amber-100 uppercase">Lab</span>
+                                {% elif s.subject_type == 'workshop' %}
+                                <span class="px-2 py-0.5 bg-purple-50 text-purple-600 text-[9px] font-bold rounded-md border border-purple-100 uppercase">W/S</span>
+                                {% else %}
+                                <span class="px-2 py-0.5 bg-blue-50 text-blue-600 text-[9px] font-bold rounded-md border border-blue-100 uppercase">Theory</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-right">
+                                <a href="{{ url_for('manage.edit_subject', id=s.id) }}" class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-400 hover:bg-emerald-50 hover:text-emerald-600 transition-all">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
 </div>
 {% endblock %}

@@ -1,77 +1,136 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{% block title %}UKF Timetable{% endblock %} | UKF Polytechnic College</title>
-  <meta name="description" content="Automatic Timetable Generator – UKF Polytechnic College, Kollam" />
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-  {% block head %}{% endblock %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Timetable Pro{% endblock %} | UKF Pulse</title>
+    <meta name="description" content="UKF Polytechnic College – Professional Timetable Management System">
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    
+    <!-- Scripts -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2563eb',
+                        secondary: '#64748b',
+                    }
+                }
+            }
+        }
+    </script>
+    {% block head %}{% endblock %}
 </head>
+<body class="bg-[#f8fafc] text-[#0f172a]">
 
-<body>
-  <!-- Institutional Top Header -->
-  <header class="top-header">
-    <div class="college-branding">
-      <div class="college-logo-container">
-        <img src="{{ url_for('static', filename='img/logo.png') }}" alt="UKF Logo" class="college-logo-img">
-      </div>
-      <div class="college-info">
-        <h1>UKF Polytechnic College</h1>
-        <p>Kallambalam, Parippally, Kollam, Kerala</p>
-      </div>
-    </div>
-    <div class="top-actions">
-      <a href="#" class="top-btn"><i class="fas fa-graduation-cap"></i> Campus Life</a>
-      <a href="#" class="top-btn"><i class="fas fa-microchip"></i> Education 4.0</a>
-      <a href="#" class="top-btn" style="background:#002b5c; color:#fff;"><i class="fas fa-desktop"></i> AMS - LOGIN</a>
-    </div>
-  </header>
+    <!-- ═══ PREMIUM NAVIGATION ═══ -->
+    <nav class="premium-nav">
+        <a href="{{ url_for('auth.index') }}" class="nav-logo">
+            <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-white">
+                <i class="fas fa-calendar-alt"></i>
+            </div>
+            <span>UKF<span class="text-primary">PULSE</span></span>
+        </a>
 
-  <!-- Main Navigation -->
-  <nav class="navbar">
-    <div class="nav-links">
-      <a href="{{ url_for('dashboard.dashboard') }}" class="nav-link"><i class="fas fa-house"></i> Home</a>
-      <a href="{{ url_for('manage.classes') }}" class="nav-link"><i class="fas fa-chalkboard"></i> Classes</a>
-      <a href="{{ url_for('manage.teachers') }}" class="nav-link"><i class="fas fa-user-tie"></i> Teachers</a>
-      <a href="{{ url_for('manage.subjects') }}" class="nav-link"><i class="fas fa-book-open"></i> Subjects</a>
-      <a href="{{ url_for('timetable.generate') }}" class="nav-link"><i class="fas fa-calendar-plus"></i> Generate</a>
-      <a href="{{ url_for('single_day.single_day') }}" class="nav-link"><i class="fas fa-clock"></i> Single Day</a>
-      <a href="{{ url_for('history.history') }}" class="nav-link"><i class="fas fa-archive"></i> History</a>
-      {% if current_user.role == 'admin' %}
-      <a href="{{ url_for('auth.register') }}" class="nav-link"><i class="fas fa-user-plus"></i> Add User</a>
-      {% endif %}
-    </div>
+        <div class="nav-links">
+            <a href="{{ url_for('auth.index') }}" class="nav-link-premium">Home</a>
+            {% if current_user.is_authenticated %}
+            <a href="{{ url_for('dashboard.dashboard') }}" class="nav-link-premium">Dashboard</a>
+            <a href="{{ url_for('timetable.generate') }}" class="nav-link-premium">Generate</a>
+            <a href="{{ url_for('single_day.single_day') }}" class="nav-link-premium">Single Day</a>
+            <a href="{{ url_for('history.history') }}" class="nav-link-premium">Archive</a>
+            
+            <div class="relative group ml-4">
+                <button class="nav-link-premium flex items-center gap-2">
+                    Manage <i class="fas fa-chevron-down text-[10px]"></i>
+                </button>
+                <div class="absolute right-0 top-full mt-2 w-48 bg-white border border-gray-100 rounded-xl shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 transform origin-top-right">
+                    <div class="p-2">
+                        <a href="{{ url_for('manage.classes') }}" class="block px-4 py-2 text-sm text-secondary hover:bg-gray-50 hover:text-primary rounded-lg">🏫 Classes</a>
+                        <a href="{{ url_for('manage.teachers') }}" class="block px-4 py-2 text-sm text-secondary hover:bg-gray-50 hover:text-primary rounded-lg">👨‍🏫 Faculty</a>
+                        <a href="{{ url_for('manage.subjects') }}" class="block px-4 py-2 text-sm text-secondary hover:bg-gray-50 hover:text-primary rounded-lg">📚 Subjects</a>
+                        <a href="{{ url_for('messages.index') }}" class="block px-4 py-2 text-sm text-secondary hover:bg-gray-50 hover:text-primary rounded-lg">💬 Messages</a>
+                        {% if current_user.role == 'admin' %}
+                        <div class="my-1 border-t border-gray-100"></div>
+                        <a href="{{ url_for('auth.register') }}" class="block px-4 py-2 text-sm text-secondary hover:bg-gray-50 hover:text-primary rounded-lg">➕ Add User</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
 
-    <div class="nav-user">
-      <span style="font-size:0.75rem; font-weight: 700; color:#fff; text-transform:uppercase; margin-right:1rem;"><i
-          class="fas fa-user-circle"></i> USER: {{ current_user.username }}</span>
-      <a href="{{ url_for('auth.logout') }}" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
-    </div>
-  </nav>
+        <div class="flex items-center gap-4">
+            {% if current_user.is_authenticated %}
+            <div class="hidden md:flex flex-col items-end mr-2">
+                <span class="text-[11px] font-bold text-primary uppercase tracking-wider">{{ current_user.role }}</span>
+                <span class="text-xs font-semibold text-secondary">{{ current_user.username }}</span>
+            </div>
+            <a href="{{ url_for('auth.logout') }}" class="nav-btn-logout">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+            {% else %}
+            <a href="{{ url_for('auth.login') }}" class="premium-btn btn-primary !rounded-full py-2 px-6">
+                Login
+            </a>
+            {% endif %}
+        </div>
+    </nav>
 
-  <!-- Flash Messages -->
-  {% with messages = get_flashed_messages(with_categories=true) %}
-  {% if messages %}
-  <div class="flash-container">
-    {% for category, message in messages %}
-    <div class="alert alert-{{ category }}">
-      {{ message }}
-    </div>
-    {% endfor %}
-  </div>
-  {% endif %}
-  {% endwith %}
+    <!-- ═══ MAIN CONTENT ═══ -->
+    <main class="main-content container-premium">
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="max-w-3xl mx-auto">
+            {% for category, message in messages %}
+            <div class="alert-premium alert-{{ 'success' if category == 'success' else 'danger' }} fade-in">
+                <i class="fas {% if category == 'success' %}fa-check-circle{% else %}fa-exclamation-circle{% endif %}"></i>
+                <span>{{ message }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
 
-  <!-- Main Content -->
-  <main class="main-content">
-    {% block content %}{% endblock %}
-  </main>
+        {% block content %}{% endblock %}
+    </main>
 
-  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
-  {% block scripts %}{% endblock %}
+    <footer class="mt-20 py-10 border-t border-gray-100 text-center text-sm text-slate-400">
+        <p>© 2024 UKF Polytechnic College. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // Active link highlighting
+        document.addEventListener('DOMContentLoaded', () => {
+            const path = window.location.pathname;
+            document.querySelectorAll('.nav-link-premium').forEach(link => {
+                const href = link.getAttribute('href');
+                if (href === path || (href !== '/' && path.startsWith(href))) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        // Simple Fade-in on Load
+        if (typeof gsap !== 'undefined') {
+            gsap.from('.main-content', {
+                opacity: 0,
+                y: 20,
+                duration: 0.8,
+                ease: "power2.out"
+            });
+        }
+    </script>
+    {% block scripts %}{% endblock %}
 </body>
-
 </html>

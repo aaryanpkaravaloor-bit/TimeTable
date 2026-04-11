@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Messages{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div>
+        <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight">Communication Hub</h1>
+        <p class="text-slate-500 font-medium">Internal messaging for faculty and administration teams.</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 h-[700px]">
+        <!-- Contact List -->
+        <div class="lg:col-span-4 h-full">
+            <div class="premium-card !p-0 h-full flex flex-col overflow-hidden">
+                <div class="p-4 border-b border-slate-100 bg-slate-50">
+                    <div class="relative">
+                        <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <input type="text" placeholder="Search directory..." class="premium-input !pl-9 !py-1.5 !text-xs !bg-white">
+                    </div>
+                </div>
+                <div class="flex-1 overflow-y-auto">
+                    {% for u in users %}
+                    <a href="{{ url_for('messages.index', user_id=u.id) }}" class="flex items-center gap-4 p-4 hover:bg-slate-50 border-b border-slate-50 transition-all {% if selected_user and selected_user.id == u.id %}bg-blue-50 border-blue-100{% endif %}">
+                        <div class="w-10 h-10 bg-slate-100 rounded-xl flex items-center justify-center text-slate-400 font-bold text-sm {% if selected_user and selected_user.id == u.id %}bg-primary text-white{% endif %}">
+                            {{ (u.full_name or u.username)[:1] | upper }}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="text-sm font-bold text-slate-900 truncate">{{ u.full_name or u.username }}</div>
+                            <div class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{{ u.role }}</div>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Window -->
+        <div class="lg:col-span-8 h-full">
+            <div class="premium-card !p-0 h-full flex flex-col overflow-hidden relative">
+                {% if selected_user %}
+                <!-- Header -->
+                <div class="p-4 border-b border-slate-100 bg-white flex items-center justify-between z-10">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-blue-50 text-primary rounded-xl flex items-center justify-center font-bold">
+                            {{ (selected_user.full_name or selected_user.username)[:1] | upper }}
+                        </div>
+                        <div>
+                            <div class="text-sm font-bold text-slate-900">{{ selected_user.full_name or selected_user.username }}</div>
+                            <div class="flex items-center gap-1.5 text-[10px] font-bold text-emerald-500 uppercase tracking-widest">
+                                <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span>
+                                Online
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button class="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-primary transition-all"><i class="fas fa-ellipsis-v"></i></button>
+                    </div>
+                </div>
+
+                <!-- Message History -->
+                <div class="flex-1 overflow-y-auto p-6 space-y-4 bg-slate-50/50" id="chat-stream">
+                    {% for msg in chat_messages %}
+                    <div class="flex {% if msg.sender_id == current_user.id %}justify-end{% endif %}">
+                        <div class="max-w-[80%] {% if msg.sender_id == current_user.id %}bg-primary text-white rounded-2xl rounded-tr-none px-4 py-3 shadow-lg shadow-primary/10{% else %}bg-white text-slate-700 border border-slate-100 rounded-2xl rounded-tl-none px-4 py-3 shadow-sm{% endif %}">
+                            <p class="text-sm font-medium leading-relaxed">{{ msg.content }}</p>
+                            <div class="text-[9px] font-bold mt-1 opacity-60 {% if msg.sender_id == current_user.id %}text-right{% endif %}">
+                                {{ msg.timestamp.strftime('%H:%M') }}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    {% if not chat_messages %}
+                    <div class="h-full flex flex-col items-center justify-center text-center p-12 space-y-4 opacity-40">
+                        <div class="w-20 h-20 bg-slate-200 rounded-full flex items-center justify-center text-3xl">💬</div>
+                        <div>
+                            <p class="font-bold text-slate-900">Start the conversation</p>
+                            <p class="text-xs font-medium">Send a secure institutional message</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Footer Input -->
+                <div class="p-4 bg-white border-t border-slate-100">
+                    <form method="POST" action="{{ url_for('messages.send_message') }}" class="flex gap-3">
+                        <input type="hidden" name="receiver_id" value="{{ selected_user.id }}">
+                        <input type="text" name="content" class="premium-input !bg-slate-50 !border-slate-100 flex-1" placeholder="Write something..." required autocomplete="off">
+                        <button type="submit" class="premium-btn btn-primary !p-3 aspect-square">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </form>
+                </div>
+                
+                <script>
+                    const stream = document.getElementById('chat-stream');
+                    if(stream) stream.scrollTop = stream.scrollHeight;
+                </script>
+                {% else %}
+                <div class="h-full flex flex-col items-center justify-center text-center p-12 space-y-6">
+                    <div class="relative">
+                        <div class="w-24 h-24 bg-blue-50 rounded-full flex items-center justify-center text-4xl text-primary animate-pulse">
+                            <i class="fas fa-comments"></i>
+                        </div>
+                        <div class="absolute -bottom-2 -right-2 bg-white p-2 rounded-xl shadow-lg border border-slate-100 rotate-12">
+                            🚀
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-slate-900">Select a Conversation</h3>
+                        <p class="max-w-[240px] text-sm text-slate-400 font-medium leading-relaxed mt-2 mx-auto">
+                            Choose a faculty member from the directory to start a secure discussion.
+                        </p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

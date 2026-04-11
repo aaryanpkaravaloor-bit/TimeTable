@@ -11,7 +11,7 @@ def index():
     from flask_login import current_user
     if current_user.is_authenticated:
         return redirect(url_for('dashboard.dashboard'))
-    return redirect(url_for('auth.login'))
+    return render_template('index.html')
 
 
 @auth_bp.route('/login', methods=['GET', 'POST'])
@@ -23,7 +23,7 @@ def login():
         password = request.form.get('password', '').strip()
         user = User.query.filter_by(username=username).first()
         if user and user.check_password(password):
-            login_user(user, remember=True)
+            login_user(user, remember=False)
             flash(f'Welcome back, {user.full_name or user.username}!', 'success')
             next_page = request.args.get('next')
             return redirect(next_page or url_for('dashboard.dashboard'))
